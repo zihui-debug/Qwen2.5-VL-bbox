@@ -44,6 +44,9 @@ from qwenvl.train.argument import (
 )
 from transformers import AutoTokenizer, AutoProcessor, Qwen2VLImageProcessor, Trainer
 
+import wandb
+wandb.init(mode='offline')
+
 local_rank = None
 
 
@@ -163,7 +166,7 @@ def train(attn_implementation="flash_attention_2"):
 
     if list(pathlib.Path(training_args.output_dir).glob("checkpoint-*")):
         logging.info("checkpoint found, resume training")
-        trainer.train(resume_from_checkpoint=True)
+        trainer.train(resume_from_checkpoint=False)
     else:
         trainer.train()
     trainer.save_state()

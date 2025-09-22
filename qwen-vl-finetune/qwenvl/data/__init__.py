@@ -26,12 +26,212 @@ VIDEOCHATGPT = {
     "data_path": "PATH_TO_VIDEOCHATGPT_DATA",
 }
 
+MGROUNDING_630K = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/MGrounding-630k.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+STAR = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/STAR/processed/train_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/STAR/dumped_frames",
+}
+
+EGO4D = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/Ego-Exo4D/processed/train_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Ego-Exo4D/processed/images",
+}
+
+MVTRACK = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MVTrack/processed/train_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MVTrack/MVTrack",
+}
+
+D3 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/D3/processed/train_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/D3/d3_images",
+}
+
+REFCOCO_ADD = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/refcoco/all_train_format.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+GREFCOCO_SINGLEOBJ = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/GRefCOCO/processed/single_target_train_format.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+GREFCOCO_MULTIOBJ = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/GRefCOCO/processed/multi_target_train_format.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+ODINW = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/odinw/odinw13_train_format.json",
+    "data_path": "/home/zhuyousong/yufeizhan/dataset/odinw/data",
+}
+
+COCO_RETRIEVAL = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/coco/processed/retrieval_train_format.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+COCO_COMMON = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/coco/processed/common_train_format.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+M4_INSTRUCT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/M4-Instruct-Data/processed/train_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/M4-Instruct-Data",
+}
+
+MG_Diff_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/reformat/diff_grounding_sampled_5000_direct.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MG_GG_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/reformat/group_grounding_sampled_5000_direct.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MG_OT_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/reformat/object_tracking_sampled_5000_direct.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MG_REFER_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/reformat/refer_grounding_sampled_5000_direct.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MG_REGION_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/reformat/region_locating_sampled_5000_direct.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MG_COMMON_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/reformat/common_object_sampled_5000_direct.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_simplecot.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_COT_NOPROMPT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_simplecot_noprompt_addimageidx.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_COT_NOPROMPT_NOIMAGEIDX = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_simplecot_noprompt.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_ACTIVE_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_reformat.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_simpledirect_addimageidx.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_DIRECT_NOIMAGEIDX = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_simpledirect.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_mg_activedirect.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+REFCOCO_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_refcoco_reformat.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+REFCOCO_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_refcoco_simpledirect_addimageidx.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+REFCOCO_DIRECT_NOIMAGEIDX = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/stage1_cotsft_refcoco_simpledirect.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+STAR_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/STAR/processed/train_direct_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/STAR/dumped_frames",
+}
+
+EGO4D_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/Ego-Exo4D/processed/train_direct_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Ego-Exo4D/processed/images",
+}
+
+MVTRACK_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MVTrack/processed/train_direct_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MVTrack/MVTrack",
+}
+
+D3_ACTIVE_DIRECT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/D3/processed/train_direct_format.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/D3/d3_images",
+}
+
+LONGVIDEO_REASON_TOOL_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/processed/train_format/train_filter_over_10minutes_unanswerable_singlepath_mcts_merge_formatv2_repeatfiltered.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/,/videos",
+    "data_type": "Video_Tool"
+}
+
 data_dict = {
     "cambrian_737k": CAMBRIAN_737K,
     "cambrian_737k_pack": CAMBRIAN_737K_PACK,
     "mp_doc": MP_DOC,
     "clevr_mc": CLEVR_MC,
     "videochatgpt": VIDEOCHATGPT,
+    "mgrounding-630k": MGROUNDING_630K,
+    "star": STAR,
+    "ego4d": EGO4D,
+    "mvtrack": MVTRACK,
+    "d3": D3,
+    "refcoco_add": REFCOCO_ADD,
+    "grefcoco_singleobj": GREFCOCO_SINGLEOBJ,
+    "grefcoco_multiobj": GREFCOCO_MULTIOBJ,
+    "odinw": ODINW,
+    "coco_retrieval": COCO_RETRIEVAL,
+    "coco_common": COCO_COMMON,
+    "m4_instruct": M4_INSTRUCT,
+    "mg_diff_active_direct": MG_Diff_ACTIVE_DIRECT,
+    "mg_common_active_direct": MG_COMMON_ACTIVE_DIRECT,
+    "mg_gg_active_direct": MG_GG_ACTIVE_DIRECT,
+    "mg_ot_active_direct": MG_OT_ACTIVE_DIRECT,
+    "mg_refer_active_direct": MG_REFER_ACTIVE_DIRECT,
+    "mg_region_active_direct": MG_REGION_ACTIVE_DIRECT,
+    "mgrounding-active_cot": MGROUNDING_630K_ACTIVE_COT,
+    "mgrounding-cot": MGROUNDING_630K_COT,
+    "mgrounding-cot_noprompt": MGROUNDING_630K_COT_NOPROMPT,
+    "mgrounding-cot_noprompt_noimageidx": MGROUNDING_630K_COT_NOPROMPT_NOIMAGEIDX,
+    "mgrounding-direct": MGROUNDING_630K_DIRECT,
+    "mgrounding-direct_noimageidx": MGROUNDING_630K_DIRECT_NOIMAGEIDX,
+    "mgrounding-active_direct": MGROUNDING_630K_ACTIVE_DIRECT,
+    "refcoco_direct": REFCOCO_DIRECT,
+    "refcoco_direct_noimageidx": REFCOCO_DIRECT_NOIMAGEIDX,
+    "refcoco_active_direct": REFCOCO_ACTIVE_DIRECT,
+    "star_active_direct": STAR_ACTIVE_DIRECT,
+    "ego4d_active_direct": EGO4D_ACTIVE_DIRECT,
+    "mvtrack_active_direct": MVTRACK_ACTIVE_DIRECT,
+    "d3_active_direct": D3_ACTIVE_DIRECT,
+
+    "longvideo_reason_tool_cot": LONGVIDEO_REASON_TOOL_COT
 }
 
 
