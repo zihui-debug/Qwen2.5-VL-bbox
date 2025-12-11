@@ -76,7 +76,11 @@ def preprocess_qwen_2_visual(
             if roles[source[0]["from"]] != roles["human"]:
                 source = source[1:]
         except:
-            print(sources)
+            try:
+                if source[0]["role"] != "user":
+                    source = source[1:]
+            except:
+                print(sources)
 
         input_id, target = [], []
 
@@ -513,10 +517,15 @@ class LazySupervisedDataset(Dataset):
                 merged_thw.prod() // self.data_args.image_processor.merge_size**2
                 for merged_thw in video_grid_thw_merged
             ]
-        chat_sources = copy.deepcopy([e["conversations"] for e in sources])
+        try:
+            chat_sources = copy.deepcopy([e["conversations"] for e in sources])
+        except:
+            chat_sources = copy.deepcopy([e["messages"] for e in sources])
+        system_prompt = sources[0].get('system_prompt', sources[0].get('system', None))
         data_dict = preprocess_qwen_2_visual(
             chat_sources,
             self.tokenizer,
+            system_prompt=system_prompt,
             grid_thw_image=grid_thw_merged if grid_thw_merged else None,
             grid_thw_video=video_grid_thw_merged if video_grid_thw_merged else None,
         )
@@ -732,7 +741,18 @@ class VideoSupervisedDataset(Dataset):
             end_frame = total_frames - 1
 
         # Validate frame order
-        if start_frame >= end_frame:
+        # if start_frame >= end_frame:
+        #     raise ValueError(
+        #         f"Invalid time range: Start frame {start_frame} (at {video_start_clamped if video_start is not None else 0}s) "
+        #         f"exceeds end frame {end_frame} (at {video_end_clamped if video_end is not None else max_duration}s). "
+        #         f"Video duration: {max_duration:.2f}s ({total_frames} frames @ {video_fps}fps)"
+        #     )
+        if start_frame == end_frame:
+            if end_frame < total_frames - 1:
+                end_frame += 1
+            elif start_frame > 0:
+                start_frame -= 1
+        if start_frame > end_frame:
             raise ValueError(
                 f"Invalid time range: Start frame {start_frame} (at {video_start_clamped if video_start is not None else 0}s) "
                 f"exceeds end frame {end_frame} (at {video_end_clamped if video_end is not None else max_duration}s). "
@@ -972,10 +992,11 @@ class VideoSupervisedDataset(Dataset):
                 for merged_thw in video_grid_thw_merged
             ]
         chat_sources = copy.deepcopy([e["conversations"] for e in sources])
+        system_prompt = sources[0].get('system_prompt', None)
         data_dict = preprocess_qwen_2_visual(
             chat_sources,
             self.tokenizer,
-            system_prompt=sources[0]['system_prompt'],
+            system_prompt=system_prompt,
             grid_thw_image=grid_thw_merged if grid_thw_merged else None,
             grid_thw_video=video_grid_thw_merged if video_grid_thw_merged else None,
         )
@@ -1252,7 +1273,7 @@ if __name__ == "__main__":
     from transformers import AutoTokenizer, AutoProcessor, Qwen2VLImageProcessor, Trainer
 
     data_args = DataArguments()
-    data_args.dataset_use = 'longvideo_reason_tool_cot'
+    data_args.dataset_use = 'rewatch'
     data_args.model_type = "qwen2.5vl"
     data_args.image_processor = Qwen2VLImageProcessor.from_pretrained(
             '/home/zhuyousong/yufeizhan/Qwen2.5-VL-7B-Instruct',

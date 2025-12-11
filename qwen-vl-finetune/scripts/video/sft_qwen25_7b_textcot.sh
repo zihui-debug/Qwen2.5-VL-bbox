@@ -13,19 +13,19 @@ deepspeed=./scripts/zero3.json
 llm=/home/zhuyousong/yufeizhan/Qwen2.5-VL-7B-Instruct  # Using HuggingFace model ID
 
 # Training hyperparameters
-lr=2e-6
+lr=5e-5
 batch_size=1
-grad_accum_steps=16
+grad_accum_steps=2
 
 # Training entry point
 entry_file=qwenvl/train/train_qwen.py
 
 # Dataset configuration (replace with public dataset names)
-datasets=longvideo_reason_tool_cot
+datasets=video_r1_video_text_cot,video_r1_video_text_cot,longvideo_reason_text_cot,rewatch_text_cot
 
 # Output configuration
-run_name="Qwen2.5-VL-7B-Instruct-longvideo_toolcot-sft-lr2e-6"
-output_dir=./checkpoints/video/Qwen2.5-VL-7B-Instruct-longvideo_toolcot_formatv2-sft-lr2e-6
+run_name="Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32"
+output_dir=./checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32
 
 # Training arguments
 args="
@@ -46,7 +46,7 @@ args="
     --min_pixels 12544 \
     --eval_strategy "no" \
     --save_strategy "steps" \
-    --save_steps 1000 \
+    --save_steps 2000 \
     --save_total_limit 1 \
     --learning_rate ${lr} \
     --weight_decay 0 \

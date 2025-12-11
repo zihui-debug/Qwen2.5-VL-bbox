@@ -186,9 +186,105 @@ D3_ACTIVE_DIRECT = {
     "data_path": "/home/zhuyousong/zhengsr/dataset/D3/d3_images",
 }
 
+
+
+
+MGROUNDING_630K_COT_NOPROMPT_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/processed/stage1_sft_qwen25/stage1_cotsft_mg_simplecot_noprompt_addimageidx.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+MGROUNDING_630K_DIRECT_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/processed/stage1_sft_qwen25/stage1_cotsft_mg_simpledirect_addimageidx.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MGrounding-630k/home/liyou/opensource_datasets",
+}
+
+REFCOCO_DIRECT_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/UniVG-R1-data/processed/stage1_sft_qwen25/stage1_cotsft_refcoco_simpledirect_addimageidx.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+STAR_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/STAR/processed/train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/STAR/dumped_frames",
+}
+
+EGO4D_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/Ego-Exo4D/processed/train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Ego-Exo4D/processed/images",
+}
+
+MVTRACK_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MVTrack/processed/train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/MVTrack/MVTrack",
+}
+
+D3_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/D3/processed/train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/D3/d3_images",
+}
+
+ODINW_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/odinw/odinw13_train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/yufeizhan/dataset/odinw/data",
+}
+
+COCO_RETRIEVAL_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/coco/processed/retrieval_train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+COCO_COMMON_QWEN25 = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/coco/processed/common_train_format_qwen25.json",
+    "data_path": "/home/zhuyousong/yufeizhan/coco/train2017",
+}
+
+
+
+#------------------------------video-----------------------------
+
+FRAMETHINKER = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/FrameThinker/SFT_modifypath.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/FrameThinker",
+}
+
 LONGVIDEO_REASON_TOOL_COT = {
-    "annotation_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/processed/train_format/train_filter_over_10minutes_unanswerable_singlepath_mcts_merge_formatv2_repeatfiltered.json",
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/processed/train_format/train_filter_over_10minutes_unanswerable_singlepath_prompttimestamp_repeatfiltered.json",
     "data_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/,/videos",
+    "data_type": "Video_Tool"
+}
+
+REWATCH = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/ReWatch/processed/sft_train_format/cot_train.json",
+    "data_path": "",
+    "data_type": "Video_Tool"
+}
+
+TWV_TOOL_LONGVIDEO = {
+    "annotation_path": "/home/zhuyousong/zhengsr/dataset/MultiTaskVideoReasoning/MTVR_Tool_CoT/longvideo-reason_actionformat.json",
+    "data_path": "",
+    "data_type": "Video_Tool"
+}
+
+VIDEO_R1_VIDEO_TEXT_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/video_r1_cotsft_165k_video.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Video-R1-data",
+    "data_type": "Video_Tool"
+}
+VIDEO_R1_IMAGE_TEXT_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/video_r1_cotsft_165k_image.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Video-R1-data",
+}
+
+LONGVIDEO_REASON_TEXT_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/longvideoreason_sft.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/,/videos",
+    "data_type": "Video_Tool"
+}
+
+REWATCH_TEXT_COT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/rewatch_r1_sft.json",
+    "data_path": "",
     "data_type": "Video_Tool"
 }
 
@@ -230,8 +326,28 @@ data_dict = {
     "ego4d_active_direct": EGO4D_ACTIVE_DIRECT,
     "mvtrack_active_direct": MVTRACK_ACTIVE_DIRECT,
     "d3_active_direct": D3_ACTIVE_DIRECT,
+    
+    "mgrounding-cot_noprompt_qwen25": MGROUNDING_630K_COT_NOPROMPT_QWEN25,
+    "mgrounding-direct_qwen25": MGROUNDING_630K_DIRECT_QWEN25,
+    "refcoco_direct_qwen25": REFCOCO_DIRECT_QWEN25,
+    "star_qwen25": STAR_QWEN25,
+    "ego4d_qwen25": EGO4D_QWEN25,
+    "mvtrack_qwen25": MVTRACK_QWEN25,
+    "d3_qwen25": D3_QWEN25,
+    "odinw_qwen25": ODINW_QWEN25,
+    "coco_retrieval_qwen25": COCO_RETRIEVAL_QWEN25,
+    "coco_common_qwen25": COCO_COMMON_QWEN25,
 
-    "longvideo_reason_tool_cot": LONGVIDEO_REASON_TOOL_COT
+    "framethinker": FRAMETHINKER,
+
+    "longvideo_reason_tool_cot": LONGVIDEO_REASON_TOOL_COT,
+    "rewatch": REWATCH,
+    "twv_tool_longvideo": TWV_TOOL_LONGVIDEO,
+    
+    "video_r1_video_text_cot": VIDEO_R1_VIDEO_TEXT_COT,
+    "video_r1_image_text_cot": VIDEO_R1_IMAGE_TEXT_COT,
+    "longvideo_reason_text_cot": LONGVIDEO_REASON_TEXT_COT,
+    "rewatch_text_cot": REWATCH_TEXT_COT,
 }
 
 

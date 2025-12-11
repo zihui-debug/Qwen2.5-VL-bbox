@@ -24,6 +24,7 @@ import transformers
 
 from . import data_list
 from .rope2d import get_rope_index_25, get_rope_index_2
+from .data_qwen import VideoSupervisedDataset
 
 IGNORE_INDEX = -100
 IMAGE_TOKEN_INDEX = 151655
@@ -609,16 +610,55 @@ class PackedDataCollatorForSupervisedDataset(object):
         return batch
 
 
+# def make_supervised_data_module_packed(
+#     tokenizer: transformers.PreTrainedTokenizer, data_args
+# ) -> Dict:
+#     """Make dataset and collator for supervised fine-tuning."""
+#     train_dataset = LazySupervisedDataset(tokenizer=tokenizer, data_args=data_args)
+#     data_collator = PackedDataCollatorForSupervisedDataset(tokenizer=tokenizer)
+#     return dict(
+#         train_dataset=train_dataset, eval_dataset=None, data_collator=data_collator
+#     )
+
+
 def make_supervised_data_module_packed(
     tokenizer: transformers.PreTrainedTokenizer, data_args
 ) -> Dict:
     """Make dataset and collator for supervised fine-tuning."""
-    train_dataset = LazySupervisedDataset(tokenizer=tokenizer, data_args=data_args)
-    data_collator = PackedDataCollatorForSupervisedDataset(tokenizer=tokenizer)
-    return dict(
-        train_dataset=train_dataset, eval_dataset=None, data_collator=data_collator
-    )
 
+    data_map = {
+        "LAZY": LazySupervisedDataset,
+        "Video_Tool": VideoSupervisedDataset
+    }
+    
+    # data_list 是包含各个数据集配置信息的字典列表
+    dataset_use_dict = {}
+    datasets = []
+    for i, dataset_info in enumerate(data_list(data_args.dataset_use.split(","))):
+        dataset_type = dataset_info.get("data_type", "LAZY")
+        if dataset_type not in dataset_use_dict:
+            dataset_use_dict[dataset_type] = []
+        dataset_use_dict[dataset_type].append(data_args.dataset_use.split(",")[i])
+    for dataset_type, dataset_use in dataset_use_dict.items():
+        dataset_use = ','.join(dataset_use)
+        _data_args = copy.deepcopy(data_args)
+        _data_args.dataset_use = dataset_use
+        dataset = data_map[dataset_type](tokenizer=tokenizer, data_args=_data_args) # 根据 data_type 找到对应 Dataset 类
+        datasets.append(dataset)
+    
+    if len(datasets) == 1:
+        train_dataset = datasets[0]
+    else:
+        train_dataset = ConcatDataset(datasets)
+    
+    # 选择 collator
+    data_collator = PackedDataCollatorForSupervisedDataset(tokenizer=tokenizer)
+    
+    return dict(
+        train_dataset=train_dataset,
+        eval_dataset=None,
+        data_collator=data_collator,
+    )
 
 if __name__ == "__main__":
     pass
