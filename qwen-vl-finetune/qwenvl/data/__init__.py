@@ -288,6 +288,28 @@ REWATCH_TEXT_COT = {
     "data_type": "Video_Tool"
 }
 
+VIDEO_R1_VIDEO_TEXT_COT_USERPROMPT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/video_r1_cotsft_165k_video_userprompt.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Video-R1-data",
+    "data_type": "Video_Tool"
+}
+VIDEO_R1_IMAGE_TEXT_COT_USERPROMPT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/video_r1_cotsft_165k_image_userprompt.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/Video-R1-data",
+}
+
+LONGVIDEO_REASON_TEXT_COT_USERPROMPT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/longvideoreason_sft_userprompt.json",
+    "data_path": "/home/zhuyousong/zhengsr/dataset/LongVideo-Reason/,/videos",
+    "data_type": "Video_Tool"
+}
+
+REWATCH_TEXT_COT_USERPROMPT = {
+    "annotation_path": "/home/zhuyousong/zhengsr/project/grounded-rl/data_process/process_sft_data/output/rewatch_r1_sft_userprompt.json",
+    "data_path": "",
+    "data_type": "Video_Tool"
+}
+
 data_dict = {
     "cambrian_737k": CAMBRIAN_737K,
     "cambrian_737k_pack": CAMBRIAN_737K_PACK,
@@ -348,6 +370,10 @@ data_dict = {
     "video_r1_image_text_cot": VIDEO_R1_IMAGE_TEXT_COT,
     "longvideo_reason_text_cot": LONGVIDEO_REASON_TEXT_COT,
     "rewatch_text_cot": REWATCH_TEXT_COT,
+    "video_r1_video_text_cot_userprompt": VIDEO_R1_VIDEO_TEXT_COT_USERPROMPT,
+    "video_r1_image_text_cot_userprompt": VIDEO_R1_IMAGE_TEXT_COT_USERPROMPT,
+    "longvideo_reason_text_cot_userprompt": LONGVIDEO_REASON_TEXT_COT_USERPROMPT,
+    "rewatch_text_cot_userprompt": REWATCH_TEXT_COT_USERPROMPT,
 }
 
 

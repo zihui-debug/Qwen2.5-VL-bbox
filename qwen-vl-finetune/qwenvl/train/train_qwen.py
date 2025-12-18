@@ -49,6 +49,14 @@ wandb.init(mode='offline')
 
 local_rank = None
 
+# Fix for PyTorch 2.6+ and DeepSpeed compatibility
+import torch
+try:
+    from deepspeed.runtime.zero.config import ZeroStageEnum
+    torch.serialization.add_safe_globals([ZeroStageEnum])
+except Exception as e:
+    print(f"Warning: Could not add DeepSpeed safe globals: {e}")
+
 
 def rank0_print(*args):
     if local_rank == 0:
@@ -166,7 +174,7 @@ def train(attn_implementation="flash_attention_2"):
 
     if list(pathlib.Path(training_args.output_dir).glob("checkpoint-*")):
         logging.info("checkpoint found, resume training")
-        trainer.train(resume_from_checkpoint=False)
+        trainer.train(resume_from_checkpoint=True)
     else:
         trainer.train()
     trainer.save_state()
