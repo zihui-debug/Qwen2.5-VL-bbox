@@ -5,6 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
-
+qwen-vl-finetune/checkpoints/
+qwen-vl-finetune/wandb/
 # venv
 .venv

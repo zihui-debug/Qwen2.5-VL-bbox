@@ -227,6 +227,14 @@ class LazySupervisedDataset(Dataset):
     def __init__(self, tokenizer: transformers.PreTrainedTokenizer, data_args):
         super(LazySupervisedDataset, self).__init__()
 
+        # 设置随机种子，考虑分布式训练情况
+        import torch.distributed as dist
+        seed = getattr(data_args, 'seed', 42)  # 从 data_args 获取 seed，默认 42
+        if dist.is_initialized():
+            # 分布式训练时，每个进程使用不同但确定的种子
+            seed = seed + dist.get_rank()
+        random.seed(seed)
+
         dataset = data_args.dataset_use.split(",")
         dataset_list = data_list(dataset)
         rank0_print(f"Loading datasets: {dataset_list}")
@@ -264,7 +272,7 @@ class LazySupervisedDataset(Dataset):
 
         rank0_print(f"Total training samples: {len(list_data_dict)}")
 
-        random.shuffle(list_data_dict)  # Randomly shuffle the data for training
+        # random.shuffle(list_data_dict)  # Randomly shuffle the data for training
 
         rank0_print("Formatting inputs...Skip in lazy mode")
         self.tokenizer = tokenizer
@@ -581,6 +589,14 @@ class VideoSupervisedDataset(Dataset):
     def __init__(self, tokenizer: transformers.PreTrainedTokenizer, data_args):
         super(VideoSupervisedDataset, self).__init__()
 
+        # 设置随机种子，考虑分布式训练情况
+        import torch.distributed as dist
+        seed = getattr(data_args, 'seed', 42)  # 从 data_args 获取 seed，默认 42
+        if dist.is_initialized():
+            # 分布式训练时，每个进程使用不同但确定的种子
+            seed = seed + dist.get_rank()
+        random.seed(seed)
+
         dataset = data_args.dataset_use.split(",")
         dataset_list = data_list(dataset)
         rank0_print(f"Loading datasets: {dataset_list}")
@@ -618,7 +634,7 @@ class VideoSupervisedDataset(Dataset):
 
         rank0_print(f"Total training samples: {len(list_data_dict)}")
 
-        random.shuffle(list_data_dict)  # Randomly shuffle the data for training
+        # random.shuffle(list_data_dict)  # Randomly shuffle the data for training
 
         rank0_print("Formatting inputs...Video specific sampling mode")
         self.tokenizer = tokenizer
@@ -747,11 +763,11 @@ class VideoSupervisedDataset(Dataset):
         #         f"exceeds end frame {end_frame} (at {video_end_clamped if video_end is not None else max_duration}s). "
         #         f"Video duration: {max_duration:.2f}s ({total_frames} frames @ {video_fps}fps)"
         #     )
-        if start_frame == end_frame:
-            if end_frame < total_frames - 1:
-                end_frame += 1
+        if start_frame == end_frame or start_frame == end_frame + 1:
+            if end_frame < total_frames - 2:
+                end_frame += 2
             elif start_frame > 0:
-                start_frame -= 1
+                start_frame -= 2
         if start_frame > end_frame:
             raise ValueError(
                 f"Invalid time range: Start frame {start_frame} (at {video_start_clamped if video_start is not None else 0}s) "
@@ -979,8 +995,13 @@ class VideoSupervisedDataset(Dataset):
             for conv in self.list_data_dict[i]["conversations"]:
                 if 'video' in conv:
                     video_info = conv['video']
-                    video_info['video'] = os.path.join(video_folder, video_info['video'])
-                    video_infos.append(video_info)
+                    if isinstance(video_info, list):
+                        for vi in video_info:
+                            vi['video']  = os.path.join(video_folder, vi['video'])
+                        video_infos.extend(video_info)
+                    else:
+                        video_info['video'] = os.path.join(video_folder, video_info['video'])
+                        video_infos.append(video_info)
             results = [self.process_video(video_info) for video_info in video_infos]
             video, video_grid_thw, second_per_grid_ts = zip(*results)
             video_grid_thw_merged = copy.deepcopy(video_grid_thw)
@@ -1037,6 +1058,548 @@ class VideoSupervisedDataset(Dataset):
 
         # video exist in the data
         elif "video" in self.list_data_dict[i]:
+            data_dict["pixel_values_videos"] = torch.cat(video, dim=0)
+            data_dict["video_grid_thw"] = torch.cat(
+                [thw.unsqueeze(0) for thw in video_grid_thw], dim=0
+            )
+
+        return data_dict
+
+
+def convert_normalized_coords_to_absolute(text: str, resized_height: int, resized_width: int) -> str:
+    """
+    Convert normalized coordinates in text to absolute pixel coordinates.
+
+    Pattern: <obj>object_name</obj><box>[x1,y1,x2,y2]</box>at<t>time_in_seconds</t>
+
+    The normalized coordinates [x1,y1,x2,y2] are in range [0,1] and will be converted
+    to absolute pixel coordinates based on resized_width and resized_height.
+
+    Args:
+        text: The text containing normalized coordinates
+        resized_height: The height of the resized video frame
+        resized_width: The width of the resized video frame
+
+    Returns:
+        Text with coordinates converted to absolute pixel values
+    """
+    # Pattern to match <box>[x1,y1,x2,y2]</box>
+    box_pattern = r'<box>\[([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)\]</box>'
+
+    def replace_coords(match):
+        x1, y1, x2, y2 = map(float, match.groups())
+        # Convert normalized coords to absolute pixel coords
+        abs_x1 = int(round(x1 * resized_width))
+        abs_y1 = int(round(y1 * resized_height))
+        abs_x2 = int(round(x2 * resized_width))
+        abs_y2 = int(round(y2 * resized_height))
+        return f'<box>[{abs_x1},{abs_y1},{abs_x2},{abs_y2}]</box>'
+
+    return re.sub(box_pattern, replace_coords, text)
+
+
+class VideoSupervisedDataset_AbsoluteCoord(Dataset):
+    """
+    Dataset for video supervised fine-tuning with absolute coordinate conversion.
+
+    This class extends VideoSupervisedDataset functionality to convert normalized
+    coordinates (<obj>object</obj><box>[x1,y1,x2,y2]</box>at<t>time</t>) in gpt
+    responses to absolute pixel coordinates based on the resized video dimensions.
+
+    The conversion uses smart_resize logic to determine the actual frame dimensions
+    after preprocessing, then scales the normalized [0,1] coordinates to pixel values.
+    """
+
+    def __init__(self, tokenizer: transformers.PreTrainedTokenizer, data_args):
+        super(VideoSupervisedDataset_AbsoluteCoord, self).__init__()
+
+        # 设置随机种子，考虑分布式训练情况
+        import torch.distributed as dist
+        seed = getattr(data_args, 'seed', 42)
+        if dist.is_initialized():
+            seed = seed + dist.get_rank()
+        random.seed(seed)
+
+        dataset = data_args.dataset_use.split(",")
+        dataset_list = data_list(dataset)
+        rank0_print(f"Loading datasets: {dataset_list}")
+        self.video_max_total_pixels = getattr(
+            data_args, "video_max_total_pixels", 1664 * 28 * 28
+        )
+        self.video_min_total_pixels = getattr(
+            data_args, "video_min_total_pixels", 256 * 28 * 28
+        )
+        self.model_type = data_args.model_type
+        if data_args.model_type == "qwen2.5vl":
+            self.get_rope_index = get_rope_index_25
+        else:
+            self.get_rope_index = get_rope_index_2
+
+        list_data_dict = []
+
+        for data in dataset_list:
+            file_format = data["annotation_path"].split(".")[-1]
+            if file_format == "jsonl":
+                annotations = read_jsonl(data["annotation_path"])
+            else:
+                annotations = json.load(open(data["annotation_path"], "r"))
+            sampling_rate = data.get("sampling_rate", 1.0)
+            if sampling_rate < 1.0:
+                annotations = random.sample(
+                    annotations, int(len(annotations) * sampling_rate)
+                )
+                print(f"sampling {len(annotations)} examples from dataset {data}")
+            else:
+                rank0_print(f"dataset name: {data}")
+            for ann in annotations:
+                ann["data_path"] = data["data_path"]
+            list_data_dict += annotations
+
+        rank0_print(f"Total training samples: {len(list_data_dict)}")
+
+        rank0_print("Formatting inputs...Video specific sampling mode with absolute coords")
+        self.tokenizer = tokenizer
+        self.list_data_dict = list_data_dict
+        self.data_args = data_args
+        self.data_args.image_processor.max_pixels = data_args.max_pixels
+        self.data_args.image_processor.min_pixels = data_args.min_pixels
+        self.data_args.image_processor.size["longest_edge"] = data_args.max_pixels
+        self.data_args.image_processor.size["shortest_edge"] = data_args.min_pixels
+
+    def __len__(self):
+        return len(self.list_data_dict)
+
+    @property
+    def lengths(self):
+        length_list = []
+        for sample in self.list_data_dict:
+            img_tokens = 128 if "image" in sample else 0
+            length_list.append(
+                sum(len(conv["value"].split()) for conv in sample["conversations"])
+                + img_tokens
+            )
+        return length_list
+
+    @property
+    def modality_lengths(self):
+        length_list = []
+        for sample in self.list_data_dict:
+            cur_len = sum(
+                len(conv["value"].split()) for conv in sample["conversations"]
+            )
+            cur_len = (
+                cur_len if ("image" in sample) or ("video" in sample) else -cur_len
+            )
+            length_list.append(cur_len)
+        return length_list
+
+    @property
+    def pre_calculated_length(self):
+        if "num_tokens" in self.list_data_dict[0]:
+            length_list = [sample["num_tokens"] for sample in self.list_data_dict]
+            return np.array(length_list)
+        else:
+            print("No pre-calculated length available.")
+            return np.array([1] * len(self.list_data_dict))
+
+    def get_video_resized_dimensions(self, video_file: str, video_info: dict) -> Tuple[int, int]:
+        """
+        Get the resized dimensions of a video frame after smart_resize.
+
+        Args:
+            video_file: Path to the video file
+            video_info: Dict containing video parameters (max_pixels, min_pixels, etc.)
+
+        Returns:
+            Tuple of (resized_height, resized_width)
+        """
+        # Get original video dimensions
+        try:
+            vr = VideoReader(video_file, num_threads=1)
+            # Get first frame to determine dimensions
+            frame = vr[0].asnumpy()
+            ori_height, ori_width = frame.shape[:2]
+        except Exception as e:
+            try:
+                decoder = VideoDecoder(video_file, device="cpu")
+                frame = decoder.get_frames_at(indices=[0]).data[0]
+                # frame shape is (C, H, W)
+                ori_height, ori_width = frame.shape[1], frame.shape[2]
+            except Exception as e2:
+                print(f"Failed to get video dimensions: {e}, {e2}")
+                # Return default dimensions
+                return 224, 224
+
+        # Get max/min pixels from video_info or use defaults
+        max_pixels = video_info.get("max_pixels", self.data_args.video_max_frame_pixels)
+        min_pixels = video_info.get("min_pixels", self.data_args.video_min_frame_pixels)
+
+        # Apply smart_resize logic
+        resized_height, resized_width = smart_resize(
+            ori_height, ori_width,
+            factor=IMAGE_FACTOR,
+            min_pixels=min_pixels,
+            max_pixels=max_pixels
+        )
+
+        return resized_height, resized_width
+
+    def process_video(self, video_info):
+        """Process video and return tensor, grid_thw, second_per_grid_ts, and resized dimensions."""
+        decord_video = None
+        decord_attempts = 0
+        max_decord_attempts = 1
+        while decord_attempts < max_decord_attempts:
+            try:
+                decord_video = self.video_decord(video_info)
+                return decord_video
+            except Exception as e:
+                print(f"Decord attempt {decord_attempts + 1} failed: {e}")
+                decord_attempts += 1
+
+        torchcodec_video = None
+        try:
+            torchcodec_video = self.video_torchcodec(video_info)
+            return torchcodec_video
+        except Exception as e:
+            print(f"torchcodec attempt failed: {e}")
+
+        torchvision_video = None
+        try:
+            torchvision_video = self.video_torchvision(video_info)
+            return torchvision_video
+        except Exception as e:
+            print(f"torchvision attempt failed: {e}")
+
+    def calculate_video_frame_range(
+        self,
+        ele: dict,
+        total_frames: int,
+        video_fps: float,
+    ) -> tuple[int, int, int]:
+        """Calculate the start and end frame indices based on the given time range."""
+        if video_fps <= 0:
+            raise ValueError("video_fps must be a positive number")
+        if total_frames <= 0:
+            raise ValueError("total_frames must be a positive integer")
+
+        video_start = ele.get("video_start", None)
+        video_end = ele.get("video_end", None)
+        if video_start is None and video_end is None:
+            return 0, total_frames - 1, total_frames
+
+        max_duration = total_frames / video_fps
+        if video_start is not None:
+            video_start_clamped = max(0.0, min(video_start, max_duration))
+            start_frame = math.ceil(video_start_clamped * video_fps)
+        else:
+            start_frame = 0
+        if video_end is not None:
+            video_end_clamped = max(0.0, min(video_end, max_duration))
+            end_frame = math.floor(video_end_clamped * video_fps)
+            end_frame = min(end_frame, total_frames - 1)
+        else:
+            end_frame = total_frames - 1
+
+        if start_frame == end_frame or start_frame == end_frame + 1:
+            if end_frame < total_frames - 2:
+                end_frame += 2
+            elif start_frame > 0:
+                start_frame -= 2
+        if start_frame > end_frame:
+            raise ValueError(
+                f"Invalid time range: Start frame {start_frame} exceeds end frame {end_frame}."
+            )
+
+        return start_frame, end_frame, end_frame - start_frame + 1
+
+    def smart_nframes(
+        self,
+        ele: dict,
+        total_frames: int,
+        video_fps: int | float,
+    ) -> int:
+        """Calculate the number of frames for video used for model inputs."""
+        assert not ("fps" in ele and "nframes" in ele), "Only accept either `fps` or `nframes`"
+        if "nframes" in ele:
+            nframes = round_by_factor(ele["nframes"], FRAME_FACTOR)
+        else:
+            fps = ele.get("fps", FPS)
+            min_frames = ceil_by_factor(ele.get("min_frames", FPS_MIN_FRAMES), FRAME_FACTOR)
+            max_frames = floor_by_factor(ele.get("max_frames", min(FPS_MAX_FRAMES, total_frames)), FRAME_FACTOR)
+            nframes = total_frames / video_fps * fps
+            if nframes > total_frames:
+                logger.warning(f"smart_nframes: nframes[{nframes}] > total_frames[{total_frames}]")
+            nframes = min(min(max(nframes, min_frames), max_frames), total_frames)
+            nframes = floor_by_factor(nframes, FRAME_FACTOR)
+        nframes = min(nframes, total_frames)
+        if not (FRAME_FACTOR <= nframes and nframes <= total_frames):
+            raise ValueError(f"nframes should in interval [{FRAME_FACTOR}, {total_frames}], but got {nframes}.")
+        return nframes
+
+    def video_decord(self, video_info):
+        video_file = video_info['video']
+        if not os.path.exists(video_file):
+            print(f"File not exist: {video_file}")
+        vr = VideoReader(video_file, num_threads=4)
+        total_frames = len(vr)
+        avg_fps = vr.get_avg_fps()
+
+        # Get original dimensions from first frame
+        frame = vr[0].asnumpy()
+        ori_height, ori_width = frame.shape[:2]
+
+        start_frame, end_frame, total_frames = self.calculate_video_frame_range(
+            video_info, total_frames, avg_fps,
+        )
+        video_length = total_frames / avg_fps
+
+        nframes = self.smart_nframes(video_info, total_frames=total_frames, video_fps=avg_fps)
+        frame_idx = np.linspace(start_frame, end_frame, nframes, dtype=int)
+        frame_idx = np.unique(frame_idx)
+        video = vr.get_batch(frame_idx).asnumpy()
+
+        return self.process_video_frames(video_info, video, frame_idx, video_length, ori_height, ori_width)
+
+    def video_torchcodec(self, video_info):
+        device = "cpu"
+        video_file = video_info['video']
+        decoder = VideoDecoder(video_file, device=device)
+        total_frames = decoder.metadata.num_frames
+        avg_fps = decoder.metadata.average_fps
+
+        # Get original dimensions from first frame
+        frame = decoder.get_frames_at(indices=[0]).data[0]
+        ori_height, ori_width = frame.shape[1], frame.shape[2]
+
+        start_frame, end_frame, total_frames = self.calculate_video_frame_range(
+            video_info, total_frames, avg_fps,
+        )
+        video_length = total_frames / avg_fps
+
+        nframes = self.smart_nframes(video_info, total_frames=total_frames, video_fps=avg_fps)
+        frame_idx = np.linspace(start_frame, end_frame, nframes, dtype=int)
+        frame_idx = np.unique(frame_idx)
+
+        frame_batch = decoder.get_frames_at(indices=frame_idx.tolist())
+        video = frame_batch.data.cpu().permute(0, 2, 3, 1).numpy()
+        return self.process_video_frames(video_info, video, frame_idx, video_length, ori_height, ori_width)
+
+    def video_torchvision(self, video_info):
+        video_file = video_info["video"]
+        if not os.path.exists(video_file):
+            print(f"File not exist: {video_file}")
+
+        video, audio, info = io.read_video(
+            video_file,
+            start_pts=video_info.get("video_start", 0.0),
+            end_pts=video_info.get("video_end", None),
+            pts_unit="sec",
+            output_format="THWC",
+        )
+
+        total_frames, avg_fps = video.size(0), info["video_fps"]
+        ori_height, ori_width = video.shape[1], video.shape[2]
+        video_length = total_frames / avg_fps
+
+        nframes = self.smart_nframes(video_info, total_frames=total_frames, video_fps=avg_fps)
+        frame_idx = np.linspace(0, total_frames-1, nframes, dtype=int)
+        frame_idx = np.unique(frame_idx)
+
+        video = video[frame_idx]
+        video = video.numpy()
+
+        return self.process_video_frames(video_info, video, frame_idx, video_length, ori_height, ori_width)
+
+    def process_video_frames(self, video_info, video, frame_idx, video_length, ori_height, ori_width):
+        """
+        Process video frames and return tensor, grid_thw, second_per_grid_ts, and resized dimensions.
+
+        Returns:
+            Tuple of (video_tensor, grid_thw, second_per_grid_ts, resized_height, resized_width)
+        """
+        fps = len(frame_idx) / video_length
+        processor = copy.deepcopy(self.data_args.image_processor)
+        max_pixels = video_info.get("max_pixels", self.data_args.video_max_frame_pixels)
+        min_pixels = video_info.get("min_pixels", self.data_args.video_min_frame_pixels)
+        processor.max_pixels = max_pixels
+        processor.min_pixels = min_pixels
+        processor.size["longest_edge"] = processor.max_pixels
+        processor.size["shortest_edge"] = processor.min_pixels
+
+        # Calculate resized dimensions using smart_resize
+        resized_height, resized_width = smart_resize(
+            ori_height, ori_width,
+            factor=IMAGE_FACTOR,
+            min_pixels=min_pixels,
+            max_pixels=max_pixels
+        )
+
+        video_processed = processor.preprocess(
+            images=None, videos=video, return_tensors="pt"
+        )
+        video_tensor = video_processed["pixel_values_videos"]
+        grid_thw = video_processed["video_grid_thw"][0]
+        second_per_grid_ts = [
+            self.data_args.image_processor.temporal_patch_size / fps
+        ] * len(video_processed["video_grid_thw"])
+        second_per_grid_ts = torch.tensor(second_per_grid_ts)
+
+        return video_tensor, grid_thw, second_per_grid_ts, resized_height, resized_width
+
+    def __getitem__(self, i) -> Dict[str, torch.Tensor]:
+        num_base_retries = 3
+
+        for attempt_idx in range(num_base_retries):
+            try:
+                sample = self._get_item(i)
+                return sample
+            except Exception as e:
+                print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
+                time.sleep(1)
+
+        for attempt_idx in range(num_base_retries):
+            try:
+                next_index = min(i + 1, len(self.list_data_dict) - 1)
+                sample = self._get_item(next_index)
+                return sample
+            except Exception as e:
+                print(
+                    f"[Try other #{attempt_idx}] Failed to fetch sample {next_index}. Exception:",
+                    e,
+                )
+                pass
+
+        try:
+            sample = self._get_item(i)
+            return sample
+        except Exception as e:
+            raise e
+
+    def _get_item(self, i) -> Dict[str, torch.Tensor]:
+        sources = self.list_data_dict[i]
+        if isinstance(i, int):
+            sources = [sources]
+        assert len(sources) == 1, "Don't know why it is wrapped to a list"
+
+        # Define variables
+        grid_thw_merged = None
+        video_grid_thw_merged = None
+        grid_thw = None
+        video_grid_thw = None
+        second_per_grid_ts = None
+
+        if "video" in sources[0]:
+            video_folder = self.list_data_dict[i]["data_path"]
+            video_infos = []
+            video_resized_dims = []  # Store (height, width) for each video
+
+            # Collect video infos from conversations (use deep copy to avoid modifying original)
+            for conv in self.list_data_dict[i]["conversations"]:
+                if 'video' in conv:
+                    video_info = copy.deepcopy(conv['video'])
+                    if isinstance(video_info, list):
+                        for vi in video_info:
+                            vi['video'] = os.path.join(video_folder, vi['video'])
+                        video_infos.extend(video_info)
+                    else:
+                        video_info['video'] = os.path.join(video_folder, video_info['video'])
+                        video_infos.append(video_info)
+
+            # Process videos and collect resized dimensions
+            results = []
+            for video_info in video_infos:
+                result = self.process_video(video_info)
+                results.append(result)
+                # result is (video_tensor, grid_thw, second_per_grid_ts, resized_h, resized_w)
+                video_resized_dims.append((result[3], result[4]))
+
+            video, video_grid_thw, second_per_grid_ts, _, _ = zip(*results)
+            video_grid_thw_merged = copy.deepcopy(video_grid_thw)
+            if not isinstance(video_grid_thw, Sequence):
+                video_grid_thw_merged = [video_grid_thw_merged]
+                video_grid_thw = [video_grid_thw]
+            video_grid_thw_merged = [
+                merged_thw.prod() // self.data_args.image_processor.merge_size**2
+                for merged_thw in video_grid_thw_merged
+            ]
+
+            # Convert coordinates in gpt responses based on corresponding video dimensions
+            # Build mapping: for each conversation with video, track which video index it corresponds to
+            # Use deep copy to avoid modifying original data
+            conversations = copy.deepcopy(self.list_data_dict[i]["conversations"])
+            video_idx = 0
+
+            for conv_idx, conv in enumerate(conversations):
+                if conv.get('from') == 'human' and 'video' in conv:
+                    # Count how many videos in this human turn
+                    video_info_in_conv = conv['video']
+                    if isinstance(video_info_in_conv, list):
+                        num_videos_in_turn = len(video_info_in_conv)
+                    else:
+                        num_videos_in_turn = 1
+
+                    # Find the next gpt response
+                    if conv_idx + 1 < len(conversations):
+                        next_conv = conversations[conv_idx + 1]
+                        if next_conv.get('from') == 'gpt':
+                            # Get the resized dimensions for the videos in the previous human turn
+                            # If multiple videos, use the first one's dimensions for coordinate conversion
+                            # (This is a simplification - in practice you might want more sophisticated matching)
+                            if video_idx < len(video_resized_dims):
+                                resized_h, resized_w = video_resized_dims[video_idx]
+                                # Convert coordinates in the gpt response
+                                original_value = next_conv['value']
+                                converted_value = convert_normalized_coords_to_absolute(
+                                    original_value, resized_h, resized_w
+                                )
+                                conversations[conv_idx + 1]['value'] = converted_value
+
+                    video_idx += num_videos_in_turn
+
+            # Use converted conversations for this sample (don't modify original data)
+            sources_with_converted_coords = copy.deepcopy(sources)
+            sources_with_converted_coords[0]["conversations"] = conversations
+
+        # Use converted sources if video exists, otherwise use original sources
+        if "video" in sources[0]:
+            chat_sources = copy.deepcopy([e["conversations"] for e in sources_with_converted_coords])
+        else:
+            chat_sources = copy.deepcopy([e["conversations"] for e in sources])
+        system_prompt = sources[0].get('system_prompt', None)
+        data_dict = preprocess_qwen_2_visual(
+            chat_sources,
+            self.tokenizer,
+            system_prompt=system_prompt,
+            grid_thw_image=grid_thw_merged if grid_thw_merged else None,
+            grid_thw_video=video_grid_thw_merged if video_grid_thw_merged else None,
+        )
+        position_ids, _ = self.get_rope_index(
+            self.data_args.image_processor.merge_size,
+            data_dict["input_ids"],
+            image_grid_thw=torch.stack(grid_thw, dim=0) if grid_thw else None,
+            video_grid_thw=(
+                torch.stack(video_grid_thw, dim=0) if video_grid_thw else None
+            ),
+            second_per_grid_ts=second_per_grid_ts if second_per_grid_ts else None,
+        )
+        if "image" not in sources[0] and "images" not in sources[0] and "video" not in sources[0]:
+            grid_thw_merged = None
+            sources = copy.deepcopy([e["conversations"] for e in sources])
+            data_dict = preprocess_qwen_2_visual(
+                sources, self.tokenizer, grid_thw=grid_thw_merged
+            )
+            position_ids = (
+                torch.arange(0, data_dict["input_ids"].size(1))
+                .view(1, -1)
+                .unsqueeze(0)
+                .expand(3, -1, -1)
+            )
+
+        data_dict["position_ids"] = position_ids
+        data_dict["attention_mask"] = [data_dict["input_ids"][0].size(0)]
+
+        if "video" in self.list_data_dict[i]:
             data_dict["pixel_values_videos"] = torch.cat(video, dim=0)
             data_dict["video_grid_thw"] = torch.cat(
                 [thw.unsqueeze(0) for thw in video_grid_thw], dim=0
@@ -1225,7 +1788,8 @@ def make_supervised_data_module(
 
     data_map = {
         "LAZY": LazySupervisedDataset,
-        "Video_Tool": VideoSupervisedDataset
+        "Video_Tool": VideoSupervisedDataset,
+        "Video_Tool_AbsCoord": VideoSupervisedDataset_AbsoluteCoord
     }
     
     # data_list 是包含各个数据集配置信息的字典列表

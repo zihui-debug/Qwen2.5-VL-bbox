@@ -1,0 +1,859 @@
+nohup: ignoring input
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+[2025-12-19 22:10:07,583] [WARNING] [runner.py:232:fetch_hostfile] Unable to find hostfile, will proceed with training with local resources only.
+[2025-12-19 22:10:07,583] [INFO] [runner.py:630:main] cmd = /softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10 -u -m deepspeed.launcher.launch --world_info=eyJsb2NhbGhvc3QiOiBbMCwgMSwgMiwgMywgNCwgNSwgNiwgN119 --master_addr=127.0.0.1 --master_port=29500 --enable_each_rank_log=None --log_level=info qwenvl/train/train_qwen.py --deepspeed ./scripts/zero3.json --model_name_or_path /softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32 --dataset_use conan_cot_singleturn_userprompt_videofirst --data_flatten True --tune_mm_vision False --tune_mm_mlp True --tune_mm_llm True --bf16 --output_dir ./checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32 --num_train_epochs 1 --per_device_train_batch_size 1 --per_device_eval_batch_size 2 --gradient_accumulation_steps 4 --max_pixels 451584 --min_pixels 12544 --eval_strategy no --save_strategy steps --save_steps 2000 --save_total_limit 1 --learning_rate 5e-5 --weight_decay 0 --warmup_ratio 0.03 --max_grad_norm 1 --lr_scheduler_type cosine --logging_steps 1 --model_max_length 16384 --gradient_checkpointing True --dataloader_num_workers 4 --run_name Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32 --report_to wandb --logging_steps 1
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[2025-12-19 22:14:57,687] [INFO] [launch.py:162:main] WORLD INFO DICT: {'localhost': [0, 1, 2, 3, 4, 5, 6, 7]}
+[2025-12-19 22:14:57,687] [INFO] [launch.py:168:main] nnodes=1, num_local_procs=8, node_rank=0
+[2025-12-19 22:14:57,687] [INFO] [launch.py:179:main] global_rank_mapping=defaultdict(<class 'list'>, {'localhost': [0, 1, 2, 3, 4, 5, 6, 7]})
+[2025-12-19 22:14:57,687] [INFO] [launch.py:180:main] dist_world_size=8
+[2025-12-19 22:14:57,687] [INFO] [launch.py:184:main] Setting CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+[2025-12-19 22:14:57,696] [INFO] [launch.py:272:main] process 3955527 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=0', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,698] [INFO] [launch.py:272:main] process 3955528 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=1', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,700] [INFO] [launch.py:272:main] process 3955529 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=2', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,701] [INFO] [launch.py:272:main] process 3955530 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=3', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,704] [INFO] [launch.py:272:main] process 3955531 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=4', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,706] [INFO] [launch.py:272:main] process 3955532 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=5', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,708] [INFO] [launch.py:272:main] process 3955533 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=6', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+[2025-12-19 22:14:57,710] [INFO] [launch.py:272:main] process 3955534 spawned with command: ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=7', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1']
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-h98i8dzt
+wandb: Tracking run with wandb version 0.23.1
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222108-o0b1l3ib
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-knthcixr
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-9opinorm
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-bt449o11
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-lf1msa2f
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-f0jgidmg
+wandb: Tracking run with wandb version 0.23.1
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-5jgyobfb
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+[rank3]: Traceback (most recent call last):
+[rank3]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank3]:     train(attn_implementation="flash_attention_2")
+[rank3]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank3]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank3]:     model = cls(config, *model_args, **model_kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank3]:     f(module, *args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank3]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank3]:     model = cls(config, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank3]:     f(module, *args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank3]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank3]:     f(module, *args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank3]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank3]:     self._post_init_method(module)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank3]:     self._zero_init_param(param)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank3]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank3]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank3]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank3]:     work = group.broadcast([tensor], opts)
+[rank3]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank3]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank3]: Last error:
+[rank3]: Cuda failure 1 'invalid argument'
+[rank3]: Traceback (most recent call last):
+[rank3]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank3]:     train(attn_implementation="flash_attention_2")
+[rank3]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank3]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank3]:     model = cls(config, *model_args, **model_kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank3]:     f(module, *args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank3]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank3]:     model = cls(config, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank3]:     f(module, *args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank3]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank3]:     f(module, *args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank3]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank3]:     self._post_init_method(module)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank3]:     self._zero_init_param(param)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank3]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank3]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank3]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank3]:     return func(*args, **kwargs)
+[rank3]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank3]:     work = group.broadcast([tensor], opts)
+[rank3]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank3]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank3]: Last error:
+[rank3]: Cuda failure 1 'invalid argument'
+[rank5]: Traceback (most recent call last):
+[rank5]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank5]:     train(attn_implementation="flash_attention_2")
+[rank5]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank5]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank5]:     model = cls(config, *model_args, **model_kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank5]:     f(module, *args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank5]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank5]:     model = cls(config, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank5]:     f(module, *args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank5]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank5]:     f(module, *args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank5]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank5]:     self._post_init_method(module)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank5]:     self._zero_init_param(param)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank5]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank5]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank5]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank5]:     work = group.broadcast([tensor], opts)
+[rank5]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank5]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank5]: Last error:
+[rank5]: Cuda failure 1 'invalid argument'
+[rank5]: Traceback (most recent call last):
+[rank5]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank5]:     train(attn_implementation="flash_attention_2")
+[rank5]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank5]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank5]:     model = cls(config, *model_args, **model_kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank5]:     f(module, *args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank5]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank5]:     model = cls(config, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank5]:     f(module, *args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank5]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank5]:     f(module, *args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank5]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank5]:     self._post_init_method(module)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank5]:     self._zero_init_param(param)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank5]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank5]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank5]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank5]:     return func(*args, **kwargs)
+[rank5]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank5]:     work = group.broadcast([tensor], opts)
+[rank5]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank5]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank5]: Last error:
+[rank5]: Cuda failure 1 'invalid argument'
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank0]:     train(attn_implementation="flash_attention_2")
+[rank0]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank0]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank0]:     model = cls(config, *model_args, **model_kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank0]:     f(module, *args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank0]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank0]:     model = cls(config, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank0]:     f(module, *args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank0]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank0]:     f(module, *args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank0]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank0]:     self._post_init_method(module)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank0]:     self._zero_init_param(param)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank0]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank0]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank0]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank0]:     work = group.broadcast([tensor], opts)
+[rank0]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank0]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank0]: Last error:
+[rank0]: Cuda failure 1 'invalid argument'
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank0]:     train(attn_implementation="flash_attention_2")
+[rank0]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank0]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank0]:     model = cls(config, *model_args, **model_kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank0]:     f(module, *args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank0]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank0]:     model = cls(config, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank0]:     f(module, *args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank0]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank0]:     f(module, *args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank0]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank0]:     self._post_init_method(module)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank0]:     self._zero_init_param(param)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank0]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank0]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank0]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank0]:     work = group.broadcast([tensor], opts)
+[rank0]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank0]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank0]: Last error:
+[rank0]: Cuda failure 1 'invalid argument'
+[rank4]: Traceback (most recent call last):
+[rank4]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank4]:     train(attn_implementation="flash_attention_2")
+[rank4]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank4]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank4]:     model = cls(config, *model_args, **model_kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank4]:     f(module, *args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank4]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank4]:     model = cls(config, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank4]:     f(module, *args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank4]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank4]:     f(module, *args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank4]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank4]:     self._post_init_method(module)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank4]:     self._zero_init_param(param)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank4]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank4]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank4]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank4]:     work = group.broadcast([tensor], opts)
+[rank4]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank4]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank4]: Last error:
+[rank4]: Cuda failure 1 'invalid argument'
+[rank4]: Traceback (most recent call last):
+[rank4]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank4]:     train(attn_implementation="flash_attention_2")
+[rank4]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank4]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank4]:     model = cls(config, *model_args, **model_kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank4]:     f(module, *args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank4]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank4]:     model = cls(config, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank4]:     f(module, *args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank4]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank4]:     f(module, *args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank4]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank4]:     self._post_init_method(module)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank4]:     self._zero_init_param(param)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank4]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank4]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank4]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank4]:     return func(*args, **kwargs)
+[rank4]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank4]:     work = group.broadcast([tensor], opts)
+[rank4]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank4]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank4]: Last error:
+[rank4]: Cuda failure 1 'invalid argument'
+[rank6]: Traceback (most recent call last):
+[rank6]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank6]:     train(attn_implementation="flash_attention_2")
+[rank6]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank6]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank6]:     model = cls(config, *model_args, **model_kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank6]:     f(module, *args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank6]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank6]:     model = cls(config, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank6]:     f(module, *args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank6]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank6]:     f(module, *args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank6]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank6]:     self._post_init_method(module)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank6]:     self._zero_init_param(param)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank6]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank6]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank6]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank6]:     work = group.broadcast([tensor], opts)
+[rank6]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank6]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank6]: Last error:
+[rank6]: Cuda failure 1 'invalid argument'
+[rank6]: Traceback (most recent call last):
+[rank6]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank6]:     train(attn_implementation="flash_attention_2")
+[rank6]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank6]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank6]:     model = cls(config, *model_args, **model_kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank6]:     f(module, *args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank6]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank6]:     model = cls(config, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank6]:     f(module, *args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank6]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank6]:     f(module, *args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank6]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank6]:     self._post_init_method(module)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank6]:     self._zero_init_param(param)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank6]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank6]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank6]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank6]:     return func(*args, **kwargs)
+[rank6]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank6]:     work = group.broadcast([tensor], opts)
+[rank6]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank6]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank6]: Last error:
+[rank6]: Cuda failure 1 'invalid argument'
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank1]:     train(attn_implementation="flash_attention_2")
+[rank1]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank1]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank1]:     model = cls(config, *model_args, **model_kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank1]:     f(module, *args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank1]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank1]:     model = cls(config, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank1]:     f(module, *args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank1]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank1]:     f(module, *args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank1]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank1]:     self._post_init_method(module)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank1]:     self._zero_init_param(param)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank1]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank1]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank1]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank1]:     work = group.broadcast([tensor], opts)
+[rank1]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank1]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank1]: Last error:
+[rank1]: Cuda failure 1 'invalid argument'
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank1]:     train(attn_implementation="flash_attention_2")
+[rank1]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank1]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank1]:     model = cls(config, *model_args, **model_kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank1]:     f(module, *args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank1]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank1]:     model = cls(config, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank1]:     f(module, *args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank1]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank1]:     f(module, *args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank1]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank1]:     self._post_init_method(module)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank1]:     self._zero_init_param(param)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank1]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank1]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank1]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank1]:     return func(*args, **kwargs)
+[rank1]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank1]:     work = group.broadcast([tensor], opts)
+[rank1]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank1]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank1]: Last error:
+[rank1]: Cuda failure 1 'invalid argument'
+[rank2]: Traceback (most recent call last):
+[rank2]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank2]:     train(attn_implementation="flash_attention_2")
+[rank2]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank2]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank2]:     model = cls(config, *model_args, **model_kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank2]:     f(module, *args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank2]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank2]:     model = cls(config, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank2]:     f(module, *args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank2]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank2]:     f(module, *args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank2]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank2]:     self._post_init_method(module)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank2]:     self._zero_init_param(param)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank2]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank2]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank2]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank2]:     work = group.broadcast([tensor], opts)
+[rank2]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank2]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank2]: Last error:
+[rank2]: Cuda failure 1 'invalid argument'
+[rank2]: Traceback (most recent call last):
+[rank2]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank2]:     train(attn_implementation="flash_attention_2")
+[rank2]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank2]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank2]:     model = cls(config, *model_args, **model_kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank2]:     f(module, *args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank2]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank2]:     model = cls(config, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank2]:     f(module, *args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank2]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank2]:     f(module, *args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank2]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank2]:     self._post_init_method(module)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank2]:     self._zero_init_param(param)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank2]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank2]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank2]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank2]:     return func(*args, **kwargs)
+[rank2]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank2]:     work = group.broadcast([tensor], opts)
+[rank2]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank2]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank2]: Last error:
+[rank2]: Cuda failure 1 'invalid argument'
+[rank7]: Traceback (most recent call last):
+[rank7]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank7]:     train(attn_implementation="flash_attention_2")
+[rank7]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank7]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank7]:     model = cls(config, *model_args, **model_kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank7]:     f(module, *args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank7]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank7]:     model = cls(config, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank7]:     f(module, *args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank7]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank7]:     f(module, *args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank7]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank7]:     self._post_init_method(module)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank7]:     self._zero_init_param(param)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank7]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank7]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank7]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank7]:     work = group.broadcast([tensor], opts)
+[rank7]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank7]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank7]: Last error:
+[rank7]: Cuda failure 1 'invalid argument'
+[rank7]: Traceback (most recent call last):
+[rank7]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 189, in <module>
+[rank7]:     train(attn_implementation="flash_attention_2")
+[rank7]:   File "/data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/qwenvl/train/train_qwen.py", line 118, in train
+[rank7]:     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4342, in from_pretrained
+[rank7]:     model = cls(config, *model_args, **model_kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank7]:     f(module, *args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 1482, in __init__
+[rank7]:     self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 279, in _wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/modeling_utils.py", line 2032, in _from_config
+[rank7]:     model = cls(config, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank7]:     f(module, *args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 405, in __init__
+[rank7]:     self.patch_embed = Qwen2_5_VisionPatchEmbed(
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 529, in wrapper
+[rank7]:     f(module, *args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py", line 90, in __init__
+[rank7]:     self.proj = nn.Conv3d(in_channels, embed_dim, kernel_size=kernel_size, stride=kernel_size, bias=False)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 539, in wrapper
+[rank7]:     self._post_init_method(module)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1156, in _post_init_method
+[rank7]:     self._zero_init_param(param)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/runtime/zero/partition_parameters.py", line 1111, in _zero_init_param
+[rank7]:     dist.broadcast(param.data, 0, self.get_dp_process_group())
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 118, in log_wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/comm.py", line 225, in broadcast
+[rank7]:     return cdb.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/comm/torch.py", line 215, in broadcast
+[rank7]:     return torch.distributed.broadcast(tensor=tensor, src=src, group=group, async_op=async_op)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/c10d_logger.py", line 81, in wrapper
+[rank7]:     return func(*args, **kwargs)
+[rank7]:   File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py", line 2726, in broadcast
+[rank7]:     work = group.broadcast([tensor], opts)
+[rank7]: torch.distributed.DistBackendError: NCCL error in: /pytorch/torch/csrc/distributed/c10d/NCCLUtils.hpp:268, unhandled cuda error (run with NCCL_DEBUG=INFO for details), NCCL version 2.21.5
+[rank7]: ncclUnhandledCudaError: Call to CUDA function failed.
+[rank7]: Last error:
+[rank7]: Cuda failure 1 'invalid argument'
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222108-o0b1l3ib[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222108-o0b1l3ib/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-h98i8dzt[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-h98i8dzt/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-knthcixr[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-knthcixr/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-lf1msa2f[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-lf1msa2f/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-bt449o11[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-bt449o11/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-5jgyobfb[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-5jgyobfb/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-9opinorm[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-9opinorm/logs[0m
+[1;34mwandb[0m: 
+[1;34mwandb[0m: You can sync this run to the cloud by running:
+[1;34mwandb[0m: [1mwandb sync /data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-f0jgidmg[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../../../../data_gpu/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/wandb/offline-run-20251219_222109-f0jgidmg/logs[0m
+[2025-12-19 22:22:03,131] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955527
+[2025-12-19 22:22:03,667] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955528
+[2025-12-19 22:22:03,667] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955529
+[2025-12-19 22:22:03,868] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955530
+[2025-12-19 22:22:03,891] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955531
+[2025-12-19 22:22:03,911] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955532
+[2025-12-19 22:22:03,930] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955533
+[2025-12-19 22:22:03,949] [INFO] [launch.py:335:sigkill_handler] Killing subprocess 3955534
+[2025-12-19 22:22:03,968] [ERROR] [launch.py:341:sigkill_handler] ['/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/python3.10', '-u', 'qwenvl/train/train_qwen.py', '--local_rank=7', '--deepspeed', './scripts/zero3.json', '--model_name_or_path', '/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32', '--dataset_use', 'conan_cot_singleturn_userprompt_videofirst', '--data_flatten', 'True', '--tune_mm_vision', 'False', '--tune_mm_mlp', 'True', '--tune_mm_llm', 'True', '--bf16', '--output_dir', './checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--num_train_epochs', '1', '--per_device_train_batch_size', '1', '--per_device_eval_batch_size', '2', '--gradient_accumulation_steps', '4', '--max_pixels', '451584', '--min_pixels', '12544', '--eval_strategy', 'no', '--save_strategy', 'steps', '--save_steps', '2000', '--save_total_limit', '1', '--learning_rate', '5e-5', '--weight_decay', '0', '--warmup_ratio', '0.03', '--max_grad_norm', '1', '--lr_scheduler_type', 'cosine', '--logging_steps', '1', '--model_max_length', '16384', '--gradient_checkpointing', 'True', '--dataloader_num_workers', '4', '--run_name', 'Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot-sft-lr5e-5-bs32-conan_singleturn25k-sft-lr5e-5-bs32', '--report_to', 'wandb', '--logging_steps', '1'] exits with return code = 1

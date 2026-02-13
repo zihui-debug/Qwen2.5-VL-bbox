@@ -1,0 +1,14 @@
+nohup: ignoring input
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+df: /softhome/zhengshurong/.triton/autotune: No such file or directory
+/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Warning: The cache directory for DeepSpeed Triton autotune, /softhome/zhengshurong/.triton/autotune, appears to be on an NFS system. While this is generally acceptable, if you experience slowdowns or hanging when DeepSpeed exits, it is recommended to set the TRITON_CACHE_DIR environment variable to a non-NFS path.
+[2025-12-18 08:46:12,586] [INFO] [runner.py:515:main] Using IP address of 10.97.128.2 for node 10.96.11.2
+Traceback (most recent call last):
+  File "/softhome/zhengshurong/data/miniconda3/envs/longvt/bin/deepspeed", line 6, in <module>
+    main()
+  File "/softhome/zhengshurong/data/miniconda3/envs/longvt/lib/python3.10/site-packages/deepspeed/launcher/runner.py", line 595, in main
+    raise RuntimeError(f"launcher '{args.launcher}' not installed.")
+RuntimeError: launcher 'pdsh' not installed.

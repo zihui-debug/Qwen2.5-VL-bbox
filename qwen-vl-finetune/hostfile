@@ -1,2 +1,4 @@
-gpu-compute05 slots=8
-gpu-compute06 slots=8
+10.96.11.1 slots=8
+10.96.11.9 slots=8
+10.96.11.10 slots=8
+10.96.11.11 slots=8
