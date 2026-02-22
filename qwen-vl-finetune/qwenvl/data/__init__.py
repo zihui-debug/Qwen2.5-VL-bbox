@@ -354,6 +354,12 @@ OPENO3VIDEO_STGR_SINGLETURN = {
     "data_type": "Video_Tool"
 }
 
+VIDEOESPRESSO_STGR_SINGLETURN = {
+    "annotation_path": "/softhome/zhengshurong/data/project/Video-Grounded-RL/data_process/process_sft_data/output/videoespresso_sft_exclude_Storystream.json",
+    "data_path": "/softhome/zhengshurong/data/dataset/VideoEspresso_train_video/home/work/hsh/MLLM_data",
+    "data_type": "Video_Tool"
+}
+
 SELF_LONGVIDEOREASON_MULTITURN_REWATCHCOT = {
     "annotation_path": "/softhome/zhengshurong/data/project/Video-Grounded-RL/data_process/process_sft_data/output/longvideoreason_multiturn_3k_validtimestamp_noduplicate_checkanswer.json",
     "data_path": "/softhome/zhengshurong/data/dataset/LongVideo-Reason_videos/longvila_videos",
@@ -499,6 +505,7 @@ data_dict = {
     "conan_cot_imageformat": CONAN_COT_IMAGEFORMAT,
 
     "openo3video_stgr_singleturn": OPENO3VIDEO_STGR_SINGLETURN,
+    "videoespresso_stgr_singleturn": VIDEOESPRESSO_STGR_SINGLETURN,
 
     "self_longvideoreason_multiturn_rewatchcot": SELF_LONGVIDEOREASON_MULTITURN_REWATCHCOT,
     "self_longvideoreason_multiturn": SELF_LONGVIDEOREASON_MULTITURN,

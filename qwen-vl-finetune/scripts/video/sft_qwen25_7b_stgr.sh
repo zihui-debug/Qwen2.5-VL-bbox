@@ -29,15 +29,15 @@ llm=/softhome/zhengshurong/data/hf_cache/Qwen/Qwen2.5-VL-7B-Instruct  # Using Hu
 # llm=/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune/checkpoints/video/Qwen2.5-VL-7B-Instruct-video_r1_video_image165k-longvideoreason51k-rewatch47k-textcot_userprompt_videofirst_fps-sft-lr1e-5-bs128
 
 # Training hyperparameters
-lr=1e-4
+lr=1e-5
 batch_size=1
-grad_accum_steps=4
+grad_accum_steps=8
 
 # Training entry point
 entry_file=qwenvl/train/train_qwen.py
 
 # Dataset configuration (replace with public dataset names)
-datasets=self_holmes_caption,self_longvideoreason_caption,openo3video_stgr_singleturn,self_holmes_multiturn,self_longvideoreason_multiturn
+datasets=self_holmes_caption,self_longvideoreason_caption,openo3video_stgr_singleturn,videoespresso_stgr_singleturn,self_holmes_multiturn,self_longvideoreason_multiturn
 
 # Output configuration
 # run_name="Qwen2.5-VL-7B-Instruct-longvideoreason_multiturn3k-sft-lr5e-5-bs32"
@@ -46,8 +46,8 @@ datasets=self_holmes_caption,self_longvideoreason_caption,openo3video_stgr_singl
 # run_name="Qwen2.5-VL-7B-Instruct-holmes_multiturn100-sft-lr5e-5-bs32"
 # output_dir=./checkpoints/video/Qwen2.5-VL-7B-Instruct-holmes_multiturn100-sft-lr5e-5-bs32
 
-run_name="Qwen2.5-VL-7B-Instruct-self_holmes_caption_233-self_longvideoreason_caption_930-openo3video_stgr_singleturn_7k-self_holmes_multiturn_1k5-self_longvideoreason_multiturn_5k3-sft_tune_mm_vision-lr1e-4-bs32"
-output_dir=./checkpoints/video/Qwen2.5-VL-7B-Instruct-self_holmes_caption_233-self_longvideoreason_caption_930-openo3video_stgr_singleturn_7k-self_holmes_multiturn_1k5-self_longvideoreason_multiturn_5k3-sft_tune_mm_vision-lr1e-4-bs32
+run_name="Qwen2.5-VL-7B-Instruct-self_holmes_caption_233-self_longvideoreason_caption_930-openo3video_stgr_singleturn_7k-videoespresso_stgr_singleturn_134k-self_holmes_multiturn_1k5-self_longvideoreason_multiturn_5k3-sft_tune_mm_vision-lr1e-5-bs128"
+output_dir=./checkpoints/video/Qwen2.5-VL-7B-Instruct-self_holmes_caption_233-self_longvideoreason_caption_930-openo3video_stgr_singleturn_7k-videoespresso_stgr_singleturn_134k-self_holmes_multiturn_1k5-self_longvideoreason_multiturn_5k3-sft_tune_mm_vision-lr1e-5-bs128
 
 # Log configuration
 mkdir -p ${output_dir}/logs

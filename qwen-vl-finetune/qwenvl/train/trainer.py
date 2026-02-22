@@ -16,12 +16,24 @@ from transformers.models.qwen2_vl.modeling_qwen2_vl import (
     Qwen2VisionTransformerPretrainedModel,
     Qwen2VLModel,
 )
+try:
+    from transformers.models.qwen3_vl.modeling_qwen3_vl import (
+        Qwen3VLVisionModel,
+        Qwen3VLTextModel,
+    )
+    _HAS_QWEN3VL = True
+except ImportError:
+    _HAS_QWEN3VL = False
 from transformers.trainer import (
-    ALL_LAYERNORM_LAYERS,
     get_parameter_names,
     has_length,
     is_sagemaker_mp_enabled,
 )
+try:
+    from transformers.trainer import ALL_LAYERNORM_LAYERS
+except ImportError:
+    # Moved to pytorch_utils in transformers >= 4.52
+    from transformers.pytorch_utils import ALL_LAYERNORM_LAYERS
 from transformers.trainer_utils import seed_worker
 
 
@@ -167,6 +179,14 @@ def print_trainable_parameters_visual(self) -> None:
     # Check trainable status of merger module
     is_merger_trainable = any(param.requires_grad for param in self.merger.parameters())
 
+    # Check deepstack_merger_list if present (Qwen3-VL)
+    deepstack_info = ""
+    if hasattr(self, "deepstack_merger_list") and len(self.deepstack_merger_list) > 0:
+        is_deepstack_trainable = any(
+            param.requires_grad for param in self.deepstack_merger_list.parameters()
+        )
+        deepstack_info = f"\nDeepstack Merger List Trainable: {is_deepstack_trainable}"
+
     # Print results
     print("Vision Module - Attention Blocks:")
     print(
@@ -175,13 +195,14 @@ def print_trainable_parameters_visual(self) -> None:
     print(
         f"Non-Trainable Block Indices: {non_trainable_blocks if non_trainable_blocks else 'None'}"
     )
-    print(f"Merger Module Trainable: {is_merger_trainable}")
+    print(f"Merger Module Trainable: {is_merger_trainable}{deepstack_info}")
 
 
 def print_trainable_parameters(self) -> None:
     """
     Prints the trainable status of all LLM components including embeddings, layers, and normalization.
-    Outputs the indices of trainable/non-trainable layers and other module statuses.
+    Distinguishes fully trainable, partially trainable (freeze), and non-trainable layers.
+    Shows sub-module breakdown for partially trainable layers and total param statistics.
     """
     # Check embed_tokens
     is_embed_trainable = any(
@@ -189,23 +210,76 @@ def print_trainable_parameters(self) -> None:
     )
     print(f"LLM Module - Embed Tokens Trainable: {is_embed_trainable}")
 
-    # Check each decoder layer
-    trainable_layers = []
+    # Check norm layer
+    if hasattr(self, "norm"):
+        is_norm_trainable = any(
+            param.requires_grad for param in self.norm.parameters()
+        )
+        print(f"LLM Module - Final Norm Trainable: {is_norm_trainable}")
+
+    # Check each decoder layer - distinguish fully/partially/non-trainable
+    fully_trainable_layers = []
+    partially_trainable_layers = []
     non_trainable_layers = []
 
     for layer_idx, layer in enumerate(self.layers):
-        is_trainable = any(param.requires_grad for param in layer.parameters())
-        if is_trainable:
-            trainable_layers.append(layer_idx)
+        all_trainable = all(param.requires_grad for param in layer.parameters())
+        any_trainable = any(param.requires_grad for param in layer.parameters())
+
+        if all_trainable:
+            fully_trainable_layers.append(layer_idx)
+        elif any_trainable:
+            partially_trainable_layers.append(layer_idx)
         else:
             non_trainable_layers.append(layer_idx)
 
     # Print layer status
     print(
-        f"LLM Module - Trainable Layer Indices: {trainable_layers if trainable_layers else 'None'}"
+        f"LLM Module - Fully Trainable Layer Indices: "
+        f"{fully_trainable_layers if fully_trainable_layers else 'None'}"
     )
     print(
-        f"LLM Module - Non-Trainable Layer Indices: {non_trainable_layers if non_trainable_layers else 'None'}"
+        f"LLM Module - Partially Trainable Layer Indices: "
+        f"{partially_trainable_layers if partially_trainable_layers else 'None'}"
+    )
+    print(
+        f"LLM Module - Non-Trainable Layer Indices: "
+        f"{non_trainable_layers if non_trainable_layers else 'None'}"
+    )
+
+    # Show sub-module breakdown for partially trainable layers
+    if partially_trainable_layers:
+        sample_idx = partially_trainable_layers[0]
+        sample_layer = self.layers[sample_idx]
+        trainable_submodules = []
+        frozen_submodules = []
+        for name, module in sample_layer.named_children():
+            mod_any = any(p.requires_grad for p in module.parameters())
+            if mod_any:
+                trainable_submodules.append(name)
+            else:
+                frozen_submodules.append(name)
+        print(
+            f"LLM Module - Partial layer {sample_idx} trainable sub-modules: "
+            f"{trainable_submodules}"
+        )
+        print(
+            f"LLM Module - Partial layer {sample_idx} frozen sub-modules: "
+            f"{frozen_submodules}"
+        )
+
+    # Print total trainable param count and percentage.
+    # Use ds_numel when available (DeepSpeed ZeRO-3 shards p.numel() → 0 on each rank;
+    # ds_numel holds the original full parameter size).
+    def _numel(p):
+        return getattr(p, "ds_numel", None) or p.numel()
+
+    total_params = sum(_numel(p) for p in self.parameters())
+    trainable_params = sum(_numel(p) for p in self.parameters() if p.requires_grad)
+    pct = 100.0 * trainable_params / total_params if total_params > 0 else 0.0
+    print(
+        f"LLM Module - Trainable params: {trainable_params:,} / {total_params:,} "
+        f"({pct:.2f}%)"
     )
 
 
@@ -398,3 +472,8 @@ Qwen2_5_VisionTransformerPretrainedModel.print_trainable_parameters = (
     print_trainable_parameters_visual
 )
 Qwen2_5_VLModel.print_trainable_parameters = print_trainable_parameters
+
+# Qwen3-VL patches (only when transformers >= 4.57 provides the classes)
+if _HAS_QWEN3VL:
+    Qwen3VLVisionModel.print_trainable_parameters = print_trainable_parameters_visual
+    Qwen3VLTextModel.print_trainable_parameters = print_trainable_parameters

@@ -14,23 +14,39 @@ from io import BytesIO
 import base64
 from collections.abc import Sequence
 
+import signal
 import numpy as np
 import torch
 from torch.utils.data import Dataset
 from PIL import Image
 from decord import VideoReader
 from torchcodec.decoders import VideoDecoder
+
+
+class VideoDecodeTimeout(Exception):
+    """Raised when video decoding exceeds the time limit."""
+    pass
+
+
+def _video_decode_timeout_handler(signum, frame):
+    raise VideoDecodeTimeout("Video decoding timed out")
+
+
+# Global blacklist of video files that have failed to decode.
+# Shared across all dataset instances in the same worker process.
+# This prevents wasting time retrying known-bad files.
+_failed_video_blacklist = set()
 import transformers
 from torch.utils.data import ConcatDataset
 import torchvision
 from torchvision import io
 
 import sys, os
-sys.path.append('/home/zhuyousong/zhengsr/project/Qwen2.5-VL/qwen-vl-finetune')
+sys.path.append('/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune')
 # from . import data_list
 # from .rope2d import get_rope_index_25, get_rope_index_2
 from qwenvl.data import data_list
-from qwenvl.data.rope2d import get_rope_index_25, get_rope_index_2
+from qwenvl.data.rope2d import get_rope_index_25, get_rope_index_2, get_rope_index_3
 
 IGNORE_INDEX = -100
 IMAGE_TOKEN_INDEX = 151655
@@ -245,7 +261,9 @@ class LazySupervisedDataset(Dataset):
             data_args, "video_min_total_pixels", 256 * 28 * 28
         )
         self.model_type = data_args.model_type
-        if data_args.model_type == "qwen2.5vl":
+        if data_args.model_type == "qwen3vl":
+            self.get_rope_index = get_rope_index_3
+        elif data_args.model_type == "qwen2.5vl":
             self.get_rope_index = get_rope_index_25
         else:
             self.get_rope_index = get_rope_index_2
@@ -282,6 +300,9 @@ class LazySupervisedDataset(Dataset):
         self.data_args.image_processor.min_pixels = data_args.min_pixels
         self.data_args.image_processor.size["longest_edge"] = data_args.max_pixels
         self.data_args.image_processor.size["shortest_edge"] = data_args.min_pixels
+        # Cache of a known-good sample; used as last-resort fallback when all
+        # retries are exhausted or the time budget is exceeded.
+        self._fallback_sample = None
 
     def __len__(self):
         return len(self.list_data_dict)
@@ -320,7 +341,9 @@ class LazySupervisedDataset(Dataset):
             return np.array([1] * len(self.list_data_dict))
 
     def process_image_unified(self, image_file):
-        processor = copy.deepcopy(self.data_args.image_processor)
+        processor = copy.deepcopy(
+            getattr(self.data_args, 'video_processor', self.data_args.image_processor)
+        )
         image = Image.open(image_file).convert("RGB")
         # zsr modify: resize，不然图像太小会报错??
         ori_width, ori_height = image.size
@@ -339,26 +362,48 @@ class LazySupervisedDataset(Dataset):
         grid_thw = visual_processed["image_grid_thw"][0]
         return image_tensor, grid_thw
 
-    def process_video(self, video_file):
-        decord_video = None
+    def process_video(self, video_file, timeout_seconds=60):
+        # Check blacklist first to avoid wasting time on known-bad files
+        if video_file in _failed_video_blacklist:
+            raise RuntimeError(f"Video file is blacklisted (previously failed): {video_file}")
+        # Set a timeout to prevent hanging on corrupted videos
+        old_handler = signal.signal(signal.SIGALRM, _video_decode_timeout_handler)
+        try:
+            return self._process_video_inner(video_file, timeout_seconds)
+        except Exception:
+            _failed_video_blacklist.add(video_file)
+            raise
+        finally:
+            signal.alarm(0)  # Cancel any pending alarm
+            signal.signal(signal.SIGALRM, old_handler)  # Restore original handler
+
+    def _process_video_inner(self, video_file, timeout_seconds):
         decord_attempts = 0
         max_decord_attempts = 3
         while decord_attempts < max_decord_attempts:
             try:
+                signal.alarm(timeout_seconds)
                 decord_video = self.video_decord(video_file)
+                signal.alarm(0)
                 return decord_video
-                if decord_video:
-                    break
+            except VideoDecodeTimeout:
+                print(f"Decord attempt {decord_attempts + 1} timed out ({timeout_seconds}s): {video_file}")
+                decord_attempts += 1
             except Exception as e:
                 print(f"Decord attempt {decord_attempts + 1} failed: {e}")
                 decord_attempts += 1
 
-        torchcodec_video = None
         try:
+            signal.alarm(timeout_seconds)
             torchcodec_video = self.video_torchcodec(video_file)
+            signal.alarm(0)
             return torchcodec_video
+        except VideoDecodeTimeout:
+            print(f"torchcodec attempt timed out ({timeout_seconds}s): {video_file}")
+            raise RuntimeError(f"All video decode attempts failed (timeout): {video_file}")
         except Exception as e:
             print(f"torchcodec attempt failed: {e}")
+            raise RuntimeError(f"All video decode attempts failed: {video_file}")
 
     def video_decord(self, video_file):
         if not os.path.exists(video_file):
@@ -404,13 +449,17 @@ class LazySupervisedDataset(Dataset):
 
     def process_video_frames(self, video, frame_idx, video_length):
         fps = len(frame_idx) / video_length
-        processor = copy.deepcopy(self.data_args.image_processor)
+        processor = copy.deepcopy(
+            getattr(self.data_args, 'video_processor', self.data_args.image_processor)
+        )
         processor.max_pixels = self.data_args.video_max_frame_pixels
         processor.min_pixels = self.data_args.video_min_frame_pixels
         processor.size["longest_edge"] = processor.max_pixels
         processor.size["shortest_edge"] = processor.min_pixels
         video_processed = processor.preprocess(
-            images=None, videos=video, return_tensors="pt"
+            videos=video,
+            video_metadata=[{"fps": fps, "total_num_frames": len(video)}],
+            return_tensors="pt",
         )
         video_tensor = video_processed["pixel_values_videos"]
         grid_thw = video_processed["video_grid_thw"][0]
@@ -421,38 +470,77 @@ class LazySupervisedDataset(Dataset):
 
     def __getitem__(self, i) -> Dict[str, torch.Tensor]:
         num_base_retries = 3
-        num_final_retries = 30
+        num_neighbor_retries = 3
+        num_random_retries = 3
+        max_total_seconds = 300  # Total time budget (must be < NCCL timeout of 600s)
+        dataset_len = len(self.list_data_dict)
+        start_time = time.time()
 
-        # try the current sample first
+        # Stage 1: try the current sample
         for attempt_idx in range(num_base_retries):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded for sample {i}, skipping to random fallback.")
+                break
             try:
                 sample = self._get_item(i)
+                self._fallback_sample = sample  # cache a known-good sample
                 return sample
             except Exception as e:
-                # sleep 1s in case it is a cloud disk issue
                 print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
-                time.sleep(1)
+                time.sleep(0.1)
 
-        # try other samples, in case it is file corruption issue
-        for attempt_idx in range(num_base_retries):
+        print(f"[WARNING] Sample {i} failed after {num_base_retries} retries, skipping.")
+
+        # Stage 2: try nearby samples (i+1, i+2, ...) to maintain traversal order
+        for offset in range(1, num_neighbor_retries + 1):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded, skipping to random fallback.")
+                break
+            neighbor_index = (i + offset) % dataset_len
             try:
-                next_index = min(i + 1, len(self.list_data_dict) - 1)
-                # sample_idx = random.choice(range(len(self)))
-                sample = self._get_item(next_index)
+                sample = self._get_item(neighbor_index)
+                self._fallback_sample = sample
                 return sample
             except Exception as e:
-                # no need to sleep
-                print(
-                    f"[Try other #{attempt_idx}] Failed to fetch sample {next_index}. Exception:",
-                    e,
-                )
-                pass
+                print(f"[Try neighbor i+{offset}] Failed to fetch sample {neighbor_index}. Exception:", e)
 
-        try:
-            sample = self._get_item(i)
-            return sample
-        except Exception as e:
-            raise e
+        # Stage 3: random fallback to avoid crashing training
+        for attempt_idx in range(num_random_retries):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded during random fallback.")
+                break
+            try:
+                random_index = random.randint(0, dataset_len - 1)
+                sample = self._get_item(random_index)
+                self._fallback_sample = sample
+                return sample
+            except Exception as e:
+                print(f"[Try random #{attempt_idx}] Failed to fetch sample {random_index}. Exception:", e)
+
+        # Stage 4: last resort - time-limited random sampling, then cached fallback.
+        # Previously this was an unbounded `while True` which could block longer than
+        # the NCCL collective timeout (600 s) and cause a distributed SIGABRT crash.
+        print(f"[WARNING] All retries exhausted for sample {i}. Trying random samples to keep training alive.")
+        stage4_deadline = start_time + max_total_seconds
+        while time.time() < stage4_deadline:
+            try:
+                random_index = random.randint(0, dataset_len - 1)
+                sample = self._get_item(random_index)
+                self._fallback_sample = sample
+                return sample
+            except Exception:
+                continue
+
+        # Time budget fully exhausted - return the cached fallback sample to keep
+        # the dataloader worker alive and avoid an NCCL collective timeout.
+        if self._fallback_sample is not None:
+            print(f"[WARNING] Time budget exhausted for sample {i}. Returning cached fallback sample.")
+            return self._fallback_sample
+
+        raise RuntimeError(
+            f"[FATAL] Cannot load any valid sample for index {i} within {max_total_seconds}s. "
+            f"Dataset may be severely corrupted."
+        )
 
     def _get_item(self, i) -> Dict[str, torch.Tensor]:
         sources = self.list_data_dict[i]
@@ -607,7 +695,9 @@ class VideoSupervisedDataset(Dataset):
             data_args, "video_min_total_pixels", 256 * 28 * 28
         )
         self.model_type = data_args.model_type
-        if data_args.model_type == "qwen2.5vl":
+        if data_args.model_type == "qwen3vl":
+            self.get_rope_index = get_rope_index_3
+        elif data_args.model_type == "qwen2.5vl":
             self.get_rope_index = get_rope_index_25
         else:
             self.get_rope_index = get_rope_index_2
@@ -644,6 +734,7 @@ class VideoSupervisedDataset(Dataset):
         self.data_args.image_processor.min_pixels = data_args.min_pixels
         self.data_args.image_processor.size["longest_edge"] = data_args.max_pixels
         self.data_args.image_processor.size["shortest_edge"] = data_args.min_pixels
+        self._fallback_sample = None
 
     def __len__(self):
         return len(self.list_data_dict)
@@ -681,33 +772,59 @@ class VideoSupervisedDataset(Dataset):
             print("No pre-calculated length available.")
             return np.array([1] * len(self.list_data_dict))
 
-    def process_video(self, video_info):
-        decord_video = None
+    def process_video(self, video_info, timeout_seconds=60):
+        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
+        # Check blacklist first to avoid wasting time on known-bad files
+        if video_file in _failed_video_blacklist:
+            raise RuntimeError(f"Video file is blacklisted (previously failed): {video_file}")
+        old_handler = signal.signal(signal.SIGALRM, _video_decode_timeout_handler)
+        try:
+            return self._process_video_inner(video_info, timeout_seconds)
+        except Exception:
+            _failed_video_blacklist.add(video_file)
+            raise
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old_handler)
+
+    def _process_video_inner(self, video_info, timeout_seconds):
+        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
         decord_attempts = 0
         max_decord_attempts = 1
         while decord_attempts < max_decord_attempts:
             try:
+                signal.alarm(timeout_seconds)
                 decord_video = self.video_decord(video_info)
+                signal.alarm(0)
                 return decord_video
-                if decord_video:
-                    break
+            except VideoDecodeTimeout:
+                print(f"Decord attempt {decord_attempts + 1} timed out ({timeout_seconds}s): {video_file}")
+                decord_attempts += 1
             except Exception as e:
                 print(f"Decord attempt {decord_attempts + 1} failed: {e}")
                 decord_attempts += 1
 
-        torchcodec_video = None
         try:
+            signal.alarm(timeout_seconds)
             torchcodec_video = self.video_torchcodec(video_info)
+            signal.alarm(0)
             return torchcodec_video
+        except VideoDecodeTimeout:
+            print(f"torchcodec attempt timed out ({timeout_seconds}s): {video_file}")
         except Exception as e:
             print(f"torchcodec attempt failed: {e}")
 
-        torchvision_video = None
         try:
+            signal.alarm(timeout_seconds)
             torchvision_video = self.video_torchvision(video_info)
+            signal.alarm(0)
             return torchvision_video
+        except VideoDecodeTimeout:
+            print(f"torchvision attempt timed out ({timeout_seconds}s): {video_file}")
+            raise RuntimeError(f"All video decode attempts failed (timeout): {video_file}")
         except Exception as e:
             print(f"torchvision attempt failed: {e}")
+            raise RuntimeError(f"All video decode attempts failed: {video_file}")
 
     def calculate_video_frame_range(
         self,
@@ -894,13 +1011,17 @@ class VideoSupervisedDataset(Dataset):
 
     def process_video_frames(self, video_info, video, frame_idx, video_length):
         fps = len(frame_idx) / video_length
-        processor = copy.deepcopy(self.data_args.image_processor)
+        processor = copy.deepcopy(
+            getattr(self.data_args, 'video_processor', self.data_args.image_processor)
+        )
         processor.max_pixels = video_info.get("max_pixels", self.data_args.video_max_frame_pixels)
         processor.min_pixels = video_info.get("min_pixels", self.data_args.video_min_frame_pixels)
         processor.size["longest_edge"] = processor.max_pixels
         processor.size["shortest_edge"] = processor.min_pixels
         video_processed = processor.preprocess(
-            images=None, videos=video, return_tensors="pt"
+            videos=video,
+            video_metadata=[{"fps": fps, "total_num_frames": len(video)}],
+            return_tensors="pt",
         )
         video_tensor = video_processed["pixel_values_videos"]
         grid_thw = video_processed["video_grid_thw"][0]
@@ -916,38 +1037,77 @@ class VideoSupervisedDataset(Dataset):
 
     def __getitem__(self, i) -> Dict[str, torch.Tensor]:
         num_base_retries = 3
-        num_final_retries = 30
+        num_neighbor_retries = 3
+        num_random_retries = 3
+        max_total_seconds = 300  # Total time budget (must be < NCCL timeout of 600s)
+        dataset_len = len(self.list_data_dict)
+        start_time = time.time()
 
-        # try the current sample first
+        # Stage 1: try the current sample
         for attempt_idx in range(num_base_retries):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded for sample {i}, skipping to random fallback.")
+                break
             try:
                 sample = self._get_item(i)
+                self._fallback_sample = sample  # cache a known-good sample
                 return sample
             except Exception as e:
-                # sleep 1s in case it is a cloud disk issue
                 print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
-                time.sleep(1)
+                time.sleep(0.1)
 
-        # try other samples, in case it is file corruption issue
-        for attempt_idx in range(num_base_retries):
+        print(f"[WARNING] Sample {i} failed after {num_base_retries} retries, skipping.")
+
+        # Stage 2: try nearby samples (i+1, i+2, ...) to maintain traversal order
+        for offset in range(1, num_neighbor_retries + 1):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded, skipping to random fallback.")
+                break
+            neighbor_index = (i + offset) % dataset_len
             try:
-                next_index = min(i + 1, len(self.list_data_dict) - 1)
-                # sample_idx = random.choice(range(len(self)))
-                sample = self._get_item(next_index)
+                sample = self._get_item(neighbor_index)
+                self._fallback_sample = sample
                 return sample
             except Exception as e:
-                # no need to sleep
-                print(
-                    f"[Try other #{attempt_idx}] Failed to fetch sample {next_index}. Exception:",
-                    e,
-                )
-                pass
+                print(f"[Try neighbor i+{offset}] Failed to fetch sample {neighbor_index}. Exception:", e)
 
-        try:
-            sample = self._get_item(i)
-            return sample
-        except Exception as e:
-            raise e
+        # Stage 3: random fallback to avoid crashing training
+        for attempt_idx in range(num_random_retries):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded during random fallback.")
+                break
+            try:
+                random_index = random.randint(0, dataset_len - 1)
+                sample = self._get_item(random_index)
+                self._fallback_sample = sample
+                return sample
+            except Exception as e:
+                print(f"[Try random #{attempt_idx}] Failed to fetch sample {random_index}. Exception:", e)
+
+        # Stage 4: last resort - time-limited random sampling, then cached fallback.
+        # Previously this was an unbounded `while True` which could block longer than
+        # the NCCL collective timeout (600 s) and cause a distributed SIGABRT crash.
+        print(f"[WARNING] All retries exhausted for sample {i}. Trying random samples to keep training alive.")
+        stage4_deadline = start_time + max_total_seconds
+        while time.time() < stage4_deadline:
+            try:
+                random_index = random.randint(0, dataset_len - 1)
+                sample = self._get_item(random_index)
+                self._fallback_sample = sample
+                return sample
+            except Exception:
+                continue
+
+        # Time budget fully exhausted - return the cached fallback sample to keep
+        # the dataloader worker alive and avoid an NCCL collective timeout.
+        if self._fallback_sample is not None:
+            print(f"[WARNING] Time budget exhausted for sample {i}. Returning cached fallback sample.")
+            return self._fallback_sample
+
+        raise RuntimeError(
+            f"[FATAL] Cannot load any valid sample for index {i} within {max_total_seconds}s. "
+            f"Dataset may be severely corrupted."
+        )
 
     def _get_item(self, i) -> Dict[str, torch.Tensor]:
         sources = self.list_data_dict[i]
@@ -1130,7 +1290,9 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
             data_args, "video_min_total_pixels", 256 * 28 * 28
         )
         self.model_type = data_args.model_type
-        if data_args.model_type == "qwen2.5vl":
+        if data_args.model_type == "qwen3vl":
+            self.get_rope_index = get_rope_index_3
+        elif data_args.model_type == "qwen2.5vl":
             self.get_rope_index = get_rope_index_25
         else:
             self.get_rope_index = get_rope_index_2
@@ -1165,6 +1327,7 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
         self.data_args.image_processor.min_pixels = data_args.min_pixels
         self.data_args.image_processor.size["longest_edge"] = data_args.max_pixels
         self.data_args.image_processor.size["shortest_edge"] = data_args.min_pixels
+        self._fallback_sample = None
 
     def __len__(self):
         return len(self.list_data_dict)
@@ -1244,32 +1407,60 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
 
         return resized_height, resized_width
 
-    def process_video(self, video_info):
+    def process_video(self, video_info, timeout_seconds=60):
         """Process video and return tensor, grid_thw, second_per_grid_ts, and resized dimensions."""
-        decord_video = None
+        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
+        # Check blacklist first to avoid wasting time on known-bad files
+        if video_file in _failed_video_blacklist:
+            raise RuntimeError(f"Video file is blacklisted (previously failed): {video_file}")
+        old_handler = signal.signal(signal.SIGALRM, _video_decode_timeout_handler)
+        try:
+            return self._process_video_inner(video_info, timeout_seconds)
+        except Exception:
+            _failed_video_blacklist.add(video_file)
+            raise
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old_handler)
+
+    def _process_video_inner(self, video_info, timeout_seconds):
+        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
         decord_attempts = 0
         max_decord_attempts = 1
         while decord_attempts < max_decord_attempts:
             try:
+                signal.alarm(timeout_seconds)
                 decord_video = self.video_decord(video_info)
+                signal.alarm(0)
                 return decord_video
+            except VideoDecodeTimeout:
+                print(f"Decord attempt {decord_attempts + 1} timed out ({timeout_seconds}s): {video_file}")
+                decord_attempts += 1
             except Exception as e:
                 print(f"Decord attempt {decord_attempts + 1} failed: {e}")
                 decord_attempts += 1
 
-        torchcodec_video = None
         try:
+            signal.alarm(timeout_seconds)
             torchcodec_video = self.video_torchcodec(video_info)
+            signal.alarm(0)
             return torchcodec_video
+        except VideoDecodeTimeout:
+            print(f"torchcodec attempt timed out ({timeout_seconds}s): {video_file}")
         except Exception as e:
             print(f"torchcodec attempt failed: {e}")
 
-        torchvision_video = None
         try:
+            signal.alarm(timeout_seconds)
             torchvision_video = self.video_torchvision(video_info)
+            signal.alarm(0)
             return torchvision_video
+        except VideoDecodeTimeout:
+            print(f"torchvision attempt timed out ({timeout_seconds}s): {video_file}")
+            raise RuntimeError(f"All video decode attempts failed (timeout): {video_file}")
         except Exception as e:
             print(f"torchvision attempt failed: {e}")
+            raise RuntimeError(f"All video decode attempts failed: {video_file}")
 
     def calculate_video_frame_range(
         self,
@@ -1419,7 +1610,9 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
             Tuple of (video_tensor, grid_thw, second_per_grid_ts, resized_height, resized_width)
         """
         fps = len(frame_idx) / video_length
-        processor = copy.deepcopy(self.data_args.image_processor)
+        processor = copy.deepcopy(
+            getattr(self.data_args, 'video_processor', self.data_args.image_processor)
+        )
         max_pixels = video_info.get("max_pixels", self.data_args.video_max_frame_pixels)
         min_pixels = video_info.get("min_pixels", self.data_args.video_min_frame_pixels)
         processor.max_pixels = max_pixels
@@ -1436,7 +1629,9 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
         )
 
         video_processed = processor.preprocess(
-            images=None, videos=video, return_tensors="pt"
+            videos=video,
+            video_metadata=[{"fps": fps, "total_num_frames": len(video)}],
+            return_tensors="pt",
         )
         video_tensor = video_processed["pixel_values_videos"]
         grid_thw = video_processed["video_grid_thw"][0]
@@ -1449,32 +1644,77 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
 
     def __getitem__(self, i) -> Dict[str, torch.Tensor]:
         num_base_retries = 3
+        num_neighbor_retries = 3
+        num_random_retries = 3
+        max_total_seconds = 300  # Total time budget (must be < NCCL timeout of 600s)
+        dataset_len = len(self.list_data_dict)
+        start_time = time.time()
 
+        # Stage 1: try the current sample
         for attempt_idx in range(num_base_retries):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded for sample {i}, skipping to random fallback.")
+                break
             try:
                 sample = self._get_item(i)
+                self._fallback_sample = sample  # cache a known-good sample
                 return sample
             except Exception as e:
                 print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
-                time.sleep(1)
+                time.sleep(0.1)
 
-        for attempt_idx in range(num_base_retries):
+        print(f"[WARNING] Sample {i} failed after {num_base_retries} retries, skipping.")
+
+        # Stage 2: try nearby samples (i+1, i+2, ...) to maintain traversal order
+        for offset in range(1, num_neighbor_retries + 1):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded, skipping to random fallback.")
+                break
+            neighbor_index = (i + offset) % dataset_len
             try:
-                next_index = min(i + 1, len(self.list_data_dict) - 1)
-                sample = self._get_item(next_index)
+                sample = self._get_item(neighbor_index)
+                self._fallback_sample = sample
                 return sample
             except Exception as e:
-                print(
-                    f"[Try other #{attempt_idx}] Failed to fetch sample {next_index}. Exception:",
-                    e,
-                )
-                pass
+                print(f"[Try neighbor i+{offset}] Failed to fetch sample {neighbor_index}. Exception:", e)
 
-        try:
-            sample = self._get_item(i)
-            return sample
-        except Exception as e:
-            raise e
+        # Stage 3: random fallback to avoid crashing training
+        for attempt_idx in range(num_random_retries):
+            if time.time() - start_time > max_total_seconds:
+                print(f"[WARNING] Time budget ({max_total_seconds}s) exceeded during random fallback.")
+                break
+            try:
+                random_index = random.randint(0, dataset_len - 1)
+                sample = self._get_item(random_index)
+                self._fallback_sample = sample
+                return sample
+            except Exception as e:
+                print(f"[Try random #{attempt_idx}] Failed to fetch sample {random_index}. Exception:", e)
+
+        # Stage 4: last resort - time-limited random sampling, then cached fallback.
+        # Previously this was an unbounded `while True` which could block longer than
+        # the NCCL collective timeout (600 s) and cause a distributed SIGABRT crash.
+        print(f"[WARNING] All retries exhausted for sample {i}. Trying random samples to keep training alive.")
+        stage4_deadline = start_time + max_total_seconds
+        while time.time() < stage4_deadline:
+            try:
+                random_index = random.randint(0, dataset_len - 1)
+                sample = self._get_item(random_index)
+                self._fallback_sample = sample
+                return sample
+            except Exception:
+                continue
+
+        # Time budget fully exhausted - return the cached fallback sample to keep
+        # the dataloader worker alive and avoid an NCCL collective timeout.
+        if self._fallback_sample is not None:
+            print(f"[WARNING] Time budget exhausted for sample {i}. Returning cached fallback sample.")
+            return self._fallback_sample
+
+        raise RuntimeError(
+            f"[FATAL] Cannot load any valid sample for index {i} within {max_total_seconds}s. "
+            f"Dataset may be severely corrupted."
+        )
 
     def _get_item(self, i) -> Dict[str, torch.Tensor]:
         sources = self.list_data_dict[i]
@@ -1644,7 +1884,7 @@ class DataCollatorForSupervisedDataset(object):
         position_ids = pad_and_cat(position_ids)
         input_ids = input_ids[:, : self.tokenizer.model_max_length]
         labels = labels[:, : self.tokenizer.model_max_length]
-        position_ids = position_ids[:, : self.tokenizer.model_max_length]
+        position_ids = position_ids[:, :, : self.tokenizer.model_max_length]
         batch = dict(
             input_ids=input_ids,
             labels=labels,
@@ -1837,13 +2077,13 @@ if __name__ == "__main__":
     from transformers import AutoTokenizer, AutoProcessor, Qwen2VLImageProcessor, Trainer
 
     data_args = DataArguments()
-    data_args.dataset_use = 'rewatch'
+    data_args.dataset_use = 'self_holmes_multiturn'
     data_args.model_type = "qwen2.5vl"
     data_args.image_processor = Qwen2VLImageProcessor.from_pretrained(
-            '/home/zhuyousong/yufeizhan/Qwen2.5-VL-7B-Instruct',
+            '/softhome/zhengshurong/data/hf_cache/Qwen/Qwen2.5-VL-7B-Instruct',
         )
     tokenizer = transformers.AutoTokenizer.from_pretrained(
-        '/home/zhuyousong/yufeizhan/Qwen2.5-VL-7B-Instruct',
+        '/softhome/zhengshurong/data/hf_cache/Qwen/Qwen2.5-VL-7B-Instruct',
         model_max_length=8192,
         padding_side="right",
         use_fast=False,

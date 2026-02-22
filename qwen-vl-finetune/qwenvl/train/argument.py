@@ -9,6 +9,29 @@ class ModelArguments:
     tune_mm_llm: bool = field(default=False)
     tune_mm_mlp: bool = field(default=False)
     tune_mm_vision: bool = field(default=False)
+    freeze_trainable_layers: int = field(
+        default=0,
+        metadata={
+            "help": "Number of LLM layers to keep trainable during freeze fine-tuning. "
+                    "Positive: last N layers trainable. Negative: first N layers trainable. "
+                    "0: disabled (all layers follow tune_mm_llm setting)."
+        },
+    )
+    freeze_trainable_modules: str = field(
+        default="all",
+        metadata={
+            "help": "Comma-separated list of sub-module names to unfreeze within trainable layers "
+                    "(e.g., 'self_attn,input_layernorm,post_attention_layernorm'). "
+                    "'all' means all sub-modules in trainable layers are unfrozen."
+        },
+    )
+    freeze_extra_modules: Optional[str] = field(
+        default=None,
+        metadata={
+            "help": "Comma-separated list of extra non-layer modules to keep trainable "
+                    "(e.g., 'norm,embed_tokens,lm_head'). These are top-level model attributes."
+        },
+    )
 
 @dataclass
 class DataArguments:
@@ -22,6 +45,7 @@ class DataArguments:
     min_pixels: int = field(default=28 * 28 * 16)
     video_max_frame_pixels: int = field(default=32 * 28 * 28)
     video_min_frame_pixels: int = field(default=4 * 28 * 28)
+    video_fps: float = field(default=2.0, metadata={"help": "Video FPS for Qwen3-VL temporal encoding fallback"})
 
 
 @dataclass
