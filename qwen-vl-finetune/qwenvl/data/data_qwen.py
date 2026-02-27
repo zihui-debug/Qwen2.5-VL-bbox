@@ -2,6 +2,7 @@ import os
 import copy
 import json
 import random
+import traceback
 import logging
 import re
 import time
@@ -20,7 +21,11 @@ import torch
 from torch.utils.data import Dataset
 from PIL import Image
 from decord import VideoReader
-from torchcodec.decoders import VideoDecoder
+try:
+    from torchcodec.decoders import VideoDecoder
+except (ImportError, RuntimeError):
+    VideoDecoder = None
+    print("Warning: torchcodec failed to import. Video decoding fallback to torchcodec will not work.")
 
 
 class VideoDecodeTimeout(Exception):
@@ -42,11 +47,95 @@ import torchvision
 from torchvision import io
 
 import sys, os
-sys.path.append('/softhome/zhengshurong/data/project/Qwen2.5-VL/qwen-vl-finetune')
+sys.path.append('/mnt/data/home/zhengshurong/project/Qwen2.5-VL/qwen-vl-finetune')
 # from . import data_list
 # from .rope2d import get_rope_index_25, get_rope_index_2
 from qwenvl.data import data_list
 from qwenvl.data.rope2d import get_rope_index_25, get_rope_index_2, get_rope_index_3
+
+def process_bbox_in_text(chat_sources):
+    # chat_sources is a list of lists of dicts (conversations)
+     # DEBUG: inspect chat_sources[0]
+    new_sources = []
+    bbox_values_all = [] # List of lists (per sample)
+    
+    # regex for "<box>...</box>"
+    pattern = re.compile(r'<box>(.*?)</box>')
+    
+    for source in chat_sources: 
+        new_source = []
+        bbox_values_sample = []
+        for msg in source:
+            content = msg.get('content', '') or msg.get('value', '')
+            content_key = 'content' if 'content' in msg else 'value'
+            if not isinstance(content, str):
+                 new_source.append(msg)
+                 continue
+            
+            def replace_func(match):
+                coords_str = match.group(1)
+                # Parse numbers
+                clean_str = coords_str.replace('[', ' ').replace(']', ' ').replace(',', ' ')
+                try:
+                    vals_float = [float(x) for x in clean_str.split()]
+                except ValueError:
+                     return match.group(0)
+
+                if len(vals_float) == 4:
+                    # Check if normalized (0-1) or absolute (0-1000)
+                    # Assuming 0-1 if max <= 1.0 (unless all zeros?)
+                    # Or just assume 0-1 based on dataset inspection.
+                    # Qwen2.5-VL uses 0-1000 internally for its tokens? 
+                    # The bbox head predicts logits for 1000 bins.
+                    # So we should convert 0-1 to 0-999.
+                    
+                    vals_int = []
+                    for v in vals_float:
+                        if v <= 1.0:
+                             v = v * 1000
+                        v = int(v)
+                        v = max(0, min(999, v))
+                        vals_int.append(v)
+                        
+                    bbox_values_sample.extend(vals_int)
+                    return "<box><|x1|><|y1|><|x2|><|y2|></box>"
+                else:
+                    return match.group(0) # Don't replace if not 4 numbers
+            
+            new_content = pattern.sub(replace_func, content)
+            new_msg = msg.copy()
+            new_msg[content_key] = new_content
+            new_source.append(new_msg)
+        new_sources.append(new_source)
+        bbox_values_all.append(bbox_values_sample)
+        
+    return new_sources, bbox_values_all
+
+def create_bbox_labels(input_ids, bbox_values_list, tokenizer):
+    x1_id = tokenizer.convert_tokens_to_ids("<|x1|>")
+    y1_id = tokenizer.convert_tokens_to_ids("<|y1|>")
+    x2_id = tokenizer.convert_tokens_to_ids("<|x2|>")
+    y2_id = tokenizer.convert_tokens_to_ids("<|y2|>")
+    
+    bbox_ids = {x1_id, y1_id, x2_id, y2_id}
+    
+    batch_size, seq_len = input_ids.shape
+    bbox_labels = torch.full_like(input_ids, -100)
+    
+    for b in range(batch_size):
+        values = bbox_values_list[b]
+        if not values:
+            continue
+            
+        val_idx = 0
+        for i in range(seq_len):
+            token_id = input_ids[b, i].item()
+            if token_id in bbox_ids:
+                if val_idx < len(values):
+                    bbox_labels[b, i] = values[val_idx]
+                    val_idx += 1
+    
+    return bbox_labels
 
 IGNORE_INDEX = -100
 IMAGE_TOKEN_INDEX = 151655
@@ -136,10 +225,16 @@ def preprocess_qwen_2_visual(
                     new_parts = []
                     for i in range(len(parts) - 1):
                         new_parts.append(parts[i])
+                        # zsr modified: Ensure integer multiplication
+                        if visual_replicate_index_video < len(grid_thw_video):
+                             pad_count = int(grid_thw_video[visual_replicate_index_video])
+                        else:
+                             print(f"[ERROR] visual_replicate_index_video {visual_replicate_index_video} out of range {len(grid_thw_video)}")
+                             pad_count = 0 
+
                         replacement = (
                             "<|vision_start|>"
-                            + f"<|video_pad|>"
-                            * grid_thw_video[visual_replicate_index_video]
+                            + f"<|video_pad|>" * pad_count
                             + "<|vision_end|>"
                         )
                         new_parts.append(replacement)
@@ -363,6 +458,9 @@ class LazySupervisedDataset(Dataset):
         return image_tensor, grid_thw
 
     def process_video(self, video_file, timeout_seconds=60):
+        # DEBUG
+        print(f"[DEBUG] process_video called with: {type(video_file)}", flush=True)
+
         # Check blacklist first to avoid wasting time on known-bad files
         if video_file in _failed_video_blacklist:
             raise RuntimeError(f"Video file is blacklisted (previously failed): {video_file}")
@@ -370,8 +468,12 @@ class LazySupervisedDataset(Dataset):
         old_handler = signal.signal(signal.SIGALRM, _video_decode_timeout_handler)
         try:
             return self._process_video_inner(video_file, timeout_seconds)
-        except Exception:
-            _failed_video_blacklist.add(video_file)
+        except Exception as e:
+            try:
+                _failed_video_blacklist.add(video_file)
+            except Exception as e2:
+                print(f"[FATAL ERROR] Failed to add video to blacklist: {e2}")
+                print(f"video_file: {video_file}, type: {type(video_file)}")
             raise
         finally:
             signal.alarm(0)  # Cancel any pending alarm
@@ -395,6 +497,16 @@ class LazySupervisedDataset(Dataset):
 
         try:
             signal.alarm(timeout_seconds)
+            torchvision_video = self.video_torchvision(video_file)
+            signal.alarm(0)
+            return torchvision_video
+        except VideoDecodeTimeout:
+            print(f"torchvision attempt timed out ({timeout_seconds}s): {video_file}")
+        except Exception as e:
+            print(f"torchvision attempt failed: {e}")
+
+        try:
+            signal.alarm(timeout_seconds)
             torchcodec_video = self.video_torchcodec(video_file)
             signal.alarm(0)
             return torchcodec_video
@@ -406,9 +518,17 @@ class LazySupervisedDataset(Dataset):
             raise RuntimeError(f"All video decode attempts failed: {video_file}")
 
     def video_decord(self, video_file):
+        print(f"[DEBUG] video_decord called with type: {type(video_file)}", flush=True)
+        if not isinstance(video_file, str):
+            print(f"video_decord received non-string file: {type(video_file)}")
+            # Handle list/dict if passed incorrectly
+            if isinstance(video_file, dict): video_file = video_file.get('video', str(video_file))
+            elif isinstance(video_file, list): video_file = video_file[0]
+        
         if not os.path.exists(video_file):
             print(f"File not exist: {video_file}")
         vr = VideoReader(video_file, num_threads=4)
+
         total_frames = len(vr)
         avg_fps = vr.get_avg_fps()
         video_length = total_frames / avg_fps
@@ -426,7 +546,62 @@ class LazySupervisedDataset(Dataset):
         video = vr.get_batch(frame_idx).asnumpy()
         return self.process_video_frames(video, frame_idx, video_length)
 
+    def video_torchvision(self, video_file):
+        if not isinstance(video_file, str):
+            if isinstance(video_file, dict): video_file = video_file.get('video', str(video_file))
+            elif isinstance(video_file, list): video_file = video_file[0]
+            else: 
+                print(f"Warning: video_torchvision received unexpected type: {type(video_file)}")
+                video_file = str(video_file)
+
+        # torchvision.io.read_video returns (video, audio, info)
+        # video: (T, H, W, C)
+        # We need (T, C, H, W) for uniformity or handle it in process_video_frames
+        # Let's check output_format="TCHW" support. It seems it might be THWC by default.
+        # Actually torchvision.io.read_video returns (T, H, W, C) uint8 [0, 255]
+        
+        try:
+            video, audio, info = torchvision.io.read_video(video_file, pts_unit="sec", output_format="TCHW")
+        except TypeError:
+             # Older torchvision might not support output_format
+             video, audio, info = torchvision.io.read_video(video_file, pts_unit="sec")
+             # video is (T, H, W, C) -> permute to (T, C, H, W) if needed, 
+             # but process_video_frames expects numpy array.
+             # decord returns (T, H, W, C) numpy array.
+             # torchcodec returns (T, C, H, W) or (T, H, W, C)?
+             # torchcodec: "frame_batch.data.cpu().numpy()"
+        
+        # Ensure video is (T, H, W, C) or handle consistent format
+        if video.shape[1] == 3: # (T, C, H, W)
+             video = video.permute(0, 2, 3, 1)
+        
+        total_frames = video.shape[0]
+        if total_frames == 0:
+            raise RuntimeError(f"Read 0 frames from {video_file}")
+            
+        avg_fps = info["video_fps"]
+        if avg_fps <= 0: avg_fps = 24.0 # Fallback
+        
+        video_length = total_frames / avg_fps
+        interval = getattr(self.data_args, "base_interval", 4)
+
+        num_frames_to_sample = round(video_length / interval)
+        video_min_frames = getattr(self.data_args, "video_min_frames", 4)
+        video_max_frames = getattr(self.data_args, "video_max_frames", 8)
+
+        target_frames = min(
+            max(num_frames_to_sample, video_min_frames), video_max_frames
+        )
+        frame_idx = np.linspace(0, total_frames - 1, target_frames, dtype=int)
+        frame_idx = np.unique(frame_idx)
+        video = video[frame_idx].numpy()
+        return self.process_video_frames(video, frame_idx, video_length)
+
     def video_torchcodec(self, video_file):
+        if not isinstance(video_file, str):
+            if isinstance(video_file, dict): video_file = video_file.get('video', str(video_file))
+            elif isinstance(video_file, list): video_file = video_file[0]
+
         device = "cpu"  # or e.g. "cuda"
         decoder = VideoDecoder(video_file, device=device)
         total_frames = decoder.metadata.num_frames
@@ -448,25 +623,48 @@ class LazySupervisedDataset(Dataset):
         return self.process_video_frames(video, frame_idx, video_length)
 
     def process_video_frames(self, video, frame_idx, video_length):
-        fps = len(frame_idx) / video_length
-        processor = copy.deepcopy(
-            getattr(self.data_args, 'video_processor', self.data_args.image_processor)
-        )
-        processor.max_pixels = self.data_args.video_max_frame_pixels
-        processor.min_pixels = self.data_args.video_min_frame_pixels
-        processor.size["longest_edge"] = processor.max_pixels
-        processor.size["shortest_edge"] = processor.min_pixels
-        video_processed = processor.preprocess(
-            videos=video,
-            video_metadata=[{"fps": fps, "total_num_frames": len(video)}],
-            return_tensors="pt",
-        )
-        video_tensor = video_processed["pixel_values_videos"]
-        grid_thw = video_processed["video_grid_thw"][0]
-        second_per_grid_ts = [
-            self.data_args.image_processor.temporal_patch_size / fps
-        ] * len(grid_thw)
-        return video_tensor, grid_thw, second_per_grid_ts
+        try:
+            fps = len(frame_idx) / video_length
+            processor_source = getattr(self.data_args, 'video_processor', self.data_args.image_processor)
+            # print(f"[DEBUG] processor_source type: {type(processor_source)}", flush=True)
+            
+            processor = copy.deepcopy(processor_source)
+            processor.max_pixels = self.data_args.video_max_frame_pixels
+            processor.min_pixels = self.data_args.video_min_frame_pixels
+            
+            # DEBUG
+            if not isinstance(processor.size, dict):
+                print(f"[DEBUG] processor.size type: {type(processor.size)}, value: {processor.size}", flush=True)
+    
+            try:
+                processor.size["longest_edge"] = processor.max_pixels
+                processor.size["shortest_edge"] = processor.min_pixels
+            except Exception as e:
+                print(f"[DEBUG] Error setting processor.size: {e}", flush=True)
+                traceback.print_exc()
+                raise e
+    
+            try:
+                video_processed = processor.preprocess(
+                    videos=video,
+                    video_metadata=[{"fps": fps, "total_num_frames": len(video)}],
+                    return_tensors="pt",
+                )
+            except Exception as e:
+                print(f"[DEBUG] Error in processor.preprocess: {e}", flush=True)
+                traceback.print_exc()
+                raise e
+                
+            video_tensor = video_processed["pixel_values_videos"]
+            grid_thw = video_processed["video_grid_thw"][0]
+            second_per_grid_ts = [
+                self.data_args.image_processor.temporal_patch_size / fps
+            ] * len(grid_thw)
+            return video_tensor, grid_thw, second_per_grid_ts
+        except Exception as e:
+            print(f"[DEBUG] FATAL Error in process_video_frames: {e}", flush=True)
+            traceback.print_exc()
+            raise e
 
     def __getitem__(self, i) -> Dict[str, torch.Tensor]:
         num_base_retries = 3
@@ -487,6 +685,8 @@ class LazySupervisedDataset(Dataset):
                 return sample
             except Exception as e:
                 print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
+                traceback.print_exc()
+                # import ipdb; ipdb.set_trace()
                 time.sleep(0.1)
 
         print(f"[WARNING] Sample {i} failed after {num_base_retries} retries, skipping.")
@@ -503,6 +703,8 @@ class LazySupervisedDataset(Dataset):
                 return sample
             except Exception as e:
                 print(f"[Try neighbor i+{offset}] Failed to fetch sample {neighbor_index}. Exception:", e)
+                traceback.print_exc()
+                # import ipdb; ipdb.set_trace()
 
         # Stage 3: random fallback to avoid crashing training
         for attempt_idx in range(num_random_retries):
@@ -516,6 +718,7 @@ class LazySupervisedDataset(Dataset):
                 return sample
             except Exception as e:
                 print(f"[Try random #{attempt_idx}] Failed to fetch sample {random_index}. Exception:", e)
+                traceback.print_exc()
 
         # Stage 4: last resort - time-limited random sampling, then cached fallback.
         # Previously this was an unbounded `while True` which could block longer than
@@ -609,14 +812,31 @@ class LazySupervisedDataset(Dataset):
             if not isinstance(video_grid_thw, Sequence):
                 video_grid_thw_merged = [video_grid_thw_merged]
                 video_grid_thw = [video_grid_thw]
-            video_grid_thw_merged = [
-                merged_thw.prod() // self.data_args.image_processor.merge_size**2
-                for merged_thw in video_grid_thw_merged
-            ]
+            
+            # zsr modified: calculate token count consistent with rope2d logic
+            # Use original grid_thw to ensure consistency
+            video_grid_thw_merged = []
+            for thw in video_grid_thw:
+                t, h, w = thw[0], thw[1], thw[2]
+                token_count = t * (h // 2) * (w // 2)
+                video_grid_thw_merged.append(token_count)
+            # video_grid_thw_merged = [
+            #     v.size(0)
+            #     for v in video
+            # ]
+            # video_grid_thw_merged = [
+            #     merged_thw.prod() // self.data_args.image_processor.merge_size**2
+            #     for merged_thw in video_grid_thw_merged
+            # ]
         try:
             chat_sources = copy.deepcopy([e["conversations"] for e in sources])
         except:
             chat_sources = copy.deepcopy([e["messages"] for e in sources])
+            
+        bbox_values_list = None
+        if getattr(self.data_args, 'use_bbox_loss', False):
+             chat_sources, bbox_values_list = process_bbox_in_text(chat_sources)
+             
         system_prompt = sources[0].get('system_prompt', sources[0].get('system', None))
         data_dict = preprocess_qwen_2_visual(
             chat_sources,
@@ -625,6 +845,10 @@ class LazySupervisedDataset(Dataset):
             grid_thw_image=grid_thw_merged if grid_thw_merged else None,
             grid_thw_video=video_grid_thw_merged if video_grid_thw_merged else None,
         )
+        
+        if bbox_values_list is not None:
+            data_dict['bbox_labels'] = create_bbox_labels(data_dict['input_ids'], bbox_values_list, self.tokenizer)
+            
         position_ids, _ = self.get_rope_index(
             self.data_args.image_processor.merge_size,
             data_dict["input_ids"],
@@ -637,9 +861,17 @@ class LazySupervisedDataset(Dataset):
         if "image" not in sources[0] and "images" not in sources[0] and "video" not in sources[0]:
             grid_thw_merged = None
             sources = copy.deepcopy([e["conversations"] for e in sources])
+            
+            if getattr(self.data_args, 'use_bbox_loss', False):
+                 sources, bbox_values_list = process_bbox_in_text(sources)
+            
             data_dict = preprocess_qwen_2_visual(
                 sources, self.tokenizer, grid_thw=grid_thw_merged
             )
+            
+            if bbox_values_list is not None:
+                data_dict['bbox_labels'] = create_bbox_labels(data_dict['input_ids'], bbox_values_list, self.tokenizer)
+            
             position_ids = (
                 torch.arange(0, data_dict["input_ids"].size(1))
                 .view(1, -1)
@@ -667,7 +899,15 @@ class LazySupervisedDataset(Dataset):
                 [thw.unsqueeze(0) for thw in video_grid_thw], dim=0
             )
 
+        if data_dict["input_ids"].size(1) > self.tokenizer.model_max_length:
+            max_len = self.tokenizer.model_max_length
+            data_dict["input_ids"] = data_dict["input_ids"][:, :max_len]
+            data_dict["labels"] = data_dict["labels"][:, :max_len]
+            data_dict["position_ids"] = data_dict["position_ids"][:, :, :max_len]
+            data_dict["attention_mask"] = [max_len]
+
         return data_dict
+
 
 
 class VideoSupervisedDataset(Dataset):
@@ -710,6 +950,7 @@ class VideoSupervisedDataset(Dataset):
                 annotations = read_jsonl(data["annotation_path"])
             else:
                 annotations = json.load(open(data["annotation_path"], "r"))
+            #  # DEBUG: inspect annotations[0], check bbox/coord fields
             sampling_rate = data.get("sampling_rate", 1.0)
             if sampling_rate < 1.0:
                 annotations = random.sample(
@@ -773,22 +1014,34 @@ class VideoSupervisedDataset(Dataset):
             return np.array([1] * len(self.list_data_dict))
 
     def process_video(self, video_info, timeout_seconds=60):
-        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
+        # DEBUG
+        # print(f"[DEBUG] VideoSupervisedDataset.process_video called with: {type(video_info)}", flush=True)
+        
+        # Ensure video_info is a dict to avoid 'string indices must be integers' error in downstream methods
+        if isinstance(video_info, str):
+            video_info = {"video": video_info}
+
+        video_file = video_info.get("video", str(video_info))
+        
         # Check blacklist first to avoid wasting time on known-bad files
         if video_file in _failed_video_blacklist:
             raise RuntimeError(f"Video file is blacklisted (previously failed): {video_file}")
         old_handler = signal.signal(signal.SIGALRM, _video_decode_timeout_handler)
         try:
             return self._process_video_inner(video_info, timeout_seconds)
-        except Exception:
-            _failed_video_blacklist.add(video_file)
+        except Exception as e:
+            try:
+                _failed_video_blacklist.add(video_file)
+            except Exception as e2:
+                print(f"[FATAL ERROR] Failed to add video to blacklist: {e2}")
+                print(f"video_file: {video_file}, type: {type(video_file)}")
             raise
         finally:
             signal.alarm(0)
             signal.signal(signal.SIGALRM, old_handler)
 
     def _process_video_inner(self, video_info, timeout_seconds):
-        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
+        video_file = video_info.get("video", str(video_info))
         decord_attempts = 0
         max_decord_attempts = 1
         while decord_attempts < max_decord_attempts:
@@ -802,6 +1055,7 @@ class VideoSupervisedDataset(Dataset):
                 decord_attempts += 1
             except Exception as e:
                 print(f"Decord attempt {decord_attempts + 1} failed: {e}")
+                # traceback.print_exc()
                 decord_attempts += 1
 
         try:
@@ -824,6 +1078,7 @@ class VideoSupervisedDataset(Dataset):
             raise RuntimeError(f"All video decode attempts failed (timeout): {video_file}")
         except Exception as e:
             print(f"torchvision attempt failed: {e}")
+            # traceback.print_exc()
             raise RuntimeError(f"All video decode attempts failed: {video_file}")
 
     def calculate_video_frame_range(
@@ -923,6 +1178,16 @@ class VideoSupervisedDataset(Dataset):
         assert not ("fps" in ele and "nframes" in ele), "Only accept either `fps` or `nframes`"
         if "nframes" in ele:
             nframes = round_by_factor(ele["nframes"], FRAME_FACTOR)
+            max_pixels = ele.get("max_pixels", getattr(self.data_args, 'video_max_frame_pixels', VIDEO_MAX_PIXELS))
+            tokens_per_frame = max_pixels / (28 * 28)
+            # Budget: 16384 total tokens. Reserve 2000 for text/system.
+            max_tokens_budget = 16384 - 2000 
+            max_nframes_budget = int(max_tokens_budget / tokens_per_frame)
+            if nframes > max_nframes_budget:
+                nframes = max_nframes_budget
+                nframes = floor_by_factor(nframes, FRAME_FACTOR)
+            # zsr modified: make sure nframes is at least FRAME_FACTOR
+            nframes = max(nframes, FRAME_FACTOR)
         else:
             fps = ele.get("fps", FPS)
             min_frames = ceil_by_factor(ele.get("min_frames", FPS_MIN_FRAMES), FRAME_FACTOR)
@@ -931,14 +1196,28 @@ class VideoSupervisedDataset(Dataset):
             if nframes > total_frames:
                 logger.warning(f"smart_nframes: nframes[{nframes}] > total_frames[{total_frames}]")
             nframes = min(min(max(nframes, min_frames), max_frames), total_frames)
+            
+            # zsr modified: clamp nframes to fit token budget
+            max_pixels = ele.get("max_pixels", getattr(self.data_args, 'video_max_frame_pixels', VIDEO_MAX_PIXELS))
+            tokens_per_frame = max_pixels / (28 * 28)
+            # Budget: 16384 total tokens. Reserve 3000 for text/system to be safe.
+            max_tokens_budget = 16384 - 3000 
+            max_nframes_budget = int(max_tokens_budget / tokens_per_frame)
+            
+            if nframes > max_nframes_budget:
+                # logger.warning(f"Clamping nframes from {nframes} to {max_nframes_budget} to fit token budget.")
+                nframes = max_nframes_budget
+
             nframes = floor_by_factor(nframes, FRAME_FACTOR)
+            # zsr modified: make sure nframes is at least FRAME_FACTOR
+            nframes = max(nframes, FRAME_FACTOR)
         nframes = min(nframes, total_frames)
         if not (FRAME_FACTOR <= nframes and nframes <= total_frames):
             raise ValueError(f"nframes should in interval [{FRAME_FACTOR}, {total_frames}], but got {nframes}.")
         return nframes
 
     def video_decord(self, video_info):
-        video_file = video_info['video']
+        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
         if not os.path.exists(video_file):
             print(f"File not exist: {video_file}")
         vr = VideoReader(video_file, num_threads=4)
@@ -961,7 +1240,7 @@ class VideoSupervisedDataset(Dataset):
 
     def video_torchcodec(self, video_info):
         device = "cpu"  # or e.g. "cuda"
-        video_file = video_info['video']
+        video_file = video_info if isinstance(video_info, str) else video_info.get("video", str(video_info))
         decoder = VideoDecoder(video_file, device=device)
         total_frames = decoder.metadata.num_frames
         avg_fps = decoder.metadata.average_fps
@@ -1025,6 +1304,7 @@ class VideoSupervisedDataset(Dataset):
         )
         video_tensor = video_processed["pixel_values_videos"]
         grid_thw = video_processed["video_grid_thw"][0]
+        print(f"[DEBUG] process_video_frames: grid_thw={grid_thw}, prod={grid_thw.prod()}, video_shape={video_tensor.shape}")
         # zsr modified: 应该是len(video_processed["video_grid_thw"])
         # second_per_grid_ts = [
         #     self.data_args.image_processor.temporal_patch_size / fps
@@ -1054,6 +1334,7 @@ class VideoSupervisedDataset(Dataset):
                 return sample
             except Exception as e:
                 print(f"[Try #{attempt_idx}] Failed to fetch sample {i}. Exception:", e)
+                traceback.print_exc()
                 time.sleep(0.1)
 
         print(f"[WARNING] Sample {i} failed after {num_base_retries} retries, skipping.")
@@ -1070,6 +1351,7 @@ class VideoSupervisedDataset(Dataset):
                 return sample
             except Exception as e:
                 print(f"[Try neighbor i+{offset}] Failed to fetch sample {neighbor_index}. Exception:", e)
+                traceback.print_exc()
 
         # Stage 3: random fallback to avoid crashing training
         for attempt_idx in range(num_random_retries):
@@ -1083,6 +1365,7 @@ class VideoSupervisedDataset(Dataset):
                 return sample
             except Exception as e:
                 print(f"[Try random #{attempt_idx}] Failed to fetch sample {random_index}. Exception:", e)
+                traceback.print_exc()
 
         # Stage 4: last resort - time-limited random sampling, then cached fallback.
         # Previously this was an unbounded `while True` which could block longer than
@@ -1162,17 +1445,49 @@ class VideoSupervisedDataset(Dataset):
                     else:
                         video_info['video'] = os.path.join(video_folder, video_info['video'])
                         video_infos.append(video_info)
-            results = [self.process_video(video_info) for video_info in video_infos]
+            results = [self.process_video(video_info['video']) for video_info in video_infos]
             video, video_grid_thw, second_per_grid_ts = zip(*results)
             video_grid_thw_merged = copy.deepcopy(video_grid_thw)
             if not isinstance(video_grid_thw, Sequence):
                 video_grid_thw_merged = [video_grid_thw_merged]
                 video_grid_thw = [video_grid_thw]
-            video_grid_thw_merged = [
-                merged_thw.prod() // self.data_args.image_processor.merge_size**2
-                for merged_thw in video_grid_thw_merged
-            ]
+            # zsr modified: calculate token count consistent with rope2d logic
+            video_grid_thw_merged = []
+            for thw in video_grid_thw:
+                t, h, w = thw[0], thw[1], thw[2]
+                token_count = t * (h // 2) * (w // 2)
+                video_grid_thw_merged.append(token_count)
+            # video_grid_thw_merged = [
+            #     merged_thw.prod() // self.data_args.image_processor.merge_size**2
+            #     for merged_thw in video_grid_thw_merged
+            # ]
+            # Enforce video token budget: reduce T proportionally if total video tokens
+            # would exceed model_max_length (leaving 10% = ~2500 tokens budget for text).
+            video_token_budget = int(self.tokenizer.model_max_length * 0.9)
+            total_video_tokens = sum(video_grid_thw_merged)
+            if total_video_tokens > video_token_budget:
+                scale = video_token_budget / total_video_tokens
+                video_list = list(video)
+                grid_thw_list = list(video_grid_thw)
+                new_merged = []
+                for idx in range(len(grid_thw_list)):
+                    thw = grid_thw_list[idx]
+                    t_i, h_i, w_i = thw[0].item(), thw[1].item(), thw[2].item()
+                    t_new = max(FRAME_FACTOR, floor_by_factor(max(1, int(t_i * scale)), FRAME_FACTOR))
+                    video_list[idx] = video_list[idx][:t_new * h_i * w_i]
+                    new_thw = thw.clone()
+                    new_thw[0] = t_new
+                    grid_thw_list[idx] = new_thw
+                    new_merged.append(t_new * (h_i // 2) * (w_i // 2))
+                video = tuple(video_list)
+                video_grid_thw = tuple(grid_thw_list)
+                video_grid_thw_merged = new_merged
         chat_sources = copy.deepcopy([e["conversations"] for e in sources])
+        # DEBUG: inspect chat_sources[0]
+        bbox_values_list = None
+        if getattr(self.data_args, 'use_bbox_loss', False):
+             chat_sources, bbox_values_list = process_bbox_in_text(chat_sources)
+             
         system_prompt = sources[0].get('system_prompt', None)
         data_dict = preprocess_qwen_2_visual(
             chat_sources,
@@ -1181,6 +1496,10 @@ class VideoSupervisedDataset(Dataset):
             grid_thw_image=grid_thw_merged if grid_thw_merged else None,
             grid_thw_video=video_grid_thw_merged if video_grid_thw_merged else None,
         )
+        
+        if bbox_values_list is not None:
+            data_dict['bbox_labels'] = create_bbox_labels(data_dict['input_ids'], bbox_values_list, self.tokenizer)
+            
         position_ids, _ = self.get_rope_index(
             self.data_args.image_processor.merge_size,
             data_dict["input_ids"],
@@ -1193,9 +1512,17 @@ class VideoSupervisedDataset(Dataset):
         if "image" not in sources[0] and "images" not in sources[0] and "video" not in sources[0]:
             grid_thw_merged = None
             sources = copy.deepcopy([e["conversations"] for e in sources])
+            
+            if getattr(self.data_args, 'use_bbox_loss', False):
+                 sources, bbox_values_list = process_bbox_in_text(sources)
+            
             data_dict = preprocess_qwen_2_visual(
                 sources, self.tokenizer, grid_thw=grid_thw_merged
             )
+            
+            if bbox_values_list is not None:
+                data_dict['bbox_labels'] = create_bbox_labels(data_dict['input_ids'], bbox_values_list, self.tokenizer)
+            
             position_ids = (
                 torch.arange(0, data_dict["input_ids"].size(1))
                 .view(1, -1)
@@ -1222,6 +1549,31 @@ class VideoSupervisedDataset(Dataset):
             data_dict["video_grid_thw"] = torch.cat(
                 [thw.unsqueeze(0) for thw in video_grid_thw], dim=0
             )
+
+        if data_dict["input_ids"].size(1) > self.tokenizer.model_max_length:
+            max_len = self.tokenizer.model_max_length
+            # If video is present, check whether truncation would cut video pad tokens.
+            # Cutting them causes video_grid_thw / token count mismatch in the model.
+            # Raise ValueError to trigger the retry/skip logic in __getitem__.
+            if video_grid_thw is not None:
+                video_pad_id = self.tokenizer.convert_tokens_to_ids("<|video_pad|>")
+                expected_video_tokens = sum(
+                    int(thw[0]) * (int(thw[1]) // 2) * (int(thw[2]) // 2)
+                    for thw in video_grid_thw
+                )
+                remaining_video_tokens = (
+                    data_dict["input_ids"][0, :max_len] == video_pad_id
+                ).sum().item()
+                if remaining_video_tokens != expected_video_tokens:
+                    raise ValueError(
+                        f"Truncation at max_len={max_len} would cut video tokens "
+                        f"(expected {expected_video_tokens}, remaining {remaining_video_tokens}). "
+                        f"Skipping sample {i}."
+                    )
+            data_dict["input_ids"] = data_dict["input_ids"][:, :max_len]
+            data_dict["labels"] = data_dict["labels"][:, :max_len]
+            data_dict["position_ids"] = data_dict["position_ids"][:, :, :max_len]
+            data_dict["attention_mask"] = [max_len]
 
         return data_dict
 
@@ -1577,19 +1929,35 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
         return self.process_video_frames(video_info, video, frame_idx, video_length, ori_height, ori_width)
 
     def video_torchvision(self, video_info):
-        video_file = video_info["video"]
+        video_file = video_info.get("video", str(video_info))
         if not os.path.exists(video_file):
             print(f"File not exist: {video_file}")
 
-        video, audio, info = io.read_video(
-            video_file,
-            start_pts=video_info.get("video_start", 0.0),
-            end_pts=video_info.get("video_end", None),
-            pts_unit="sec",
-            output_format="THWC",
-        )
+        # 读取视频 (T, H, W, C) 默认格式
+        try:
+            video, audio, info = io.read_video(
+                video_file,
+                start_pts=video_info.get("video_start", 0.0) if isinstance(video_info, dict) else 0.0,
+                end_pts=video_info.get("video_end", None) if isinstance(video_info, dict) else None,
+                pts_unit="sec",
+                output_format="THWC",   # 和 decord 的输出更一致
+            )
+        except TypeError:
+             video, audio, info = io.read_video(
+                video_file,
+                start_pts=video_info.get("video_start", 0.0) if isinstance(video_info, dict) else 0.0,
+                end_pts=video_info.get("video_end", None) if isinstance(video_info, dict) else None,
+                pts_unit="sec",
+            )
+        
+        if video.shape[1] == 3: # (T, C, H, W) -> (T, H, W, C)
+             video = video.permute(0, 2, 3, 1)
 
         total_frames, avg_fps = video.size(0), info["video_fps"]
+        if avg_fps <= 0: avg_fps = 24.0 # Fallback
+        if total_frames == 0:
+             raise RuntimeError(f"Read 0 frames from {video_file}")
+             
         ori_height, ori_width = video.shape[1], video.shape[2]
         video_length = total_frames / avg_fps
 
@@ -1806,6 +2174,11 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
             chat_sources = copy.deepcopy([e["conversations"] for e in sources_with_converted_coords])
         else:
             chat_sources = copy.deepcopy([e["conversations"] for e in sources])
+            
+        bbox_values_list = None
+        if getattr(self.data_args, 'use_bbox_loss', False):
+             chat_sources, bbox_values_list = process_bbox_in_text(chat_sources)
+             
         system_prompt = sources[0].get('system_prompt', None)
         data_dict = preprocess_qwen_2_visual(
             chat_sources,
@@ -1814,6 +2187,10 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
             grid_thw_image=grid_thw_merged if grid_thw_merged else None,
             grid_thw_video=video_grid_thw_merged if video_grid_thw_merged else None,
         )
+        
+        if bbox_values_list is not None:
+            data_dict['bbox_labels'] = create_bbox_labels(data_dict['input_ids'], bbox_values_list, self.tokenizer)
+            
         position_ids, _ = self.get_rope_index(
             self.data_args.image_processor.merge_size,
             data_dict["input_ids"],
@@ -1826,9 +2203,17 @@ class VideoSupervisedDataset_AbsoluteCoord(Dataset):
         if "image" not in sources[0] and "images" not in sources[0] and "video" not in sources[0]:
             grid_thw_merged = None
             sources = copy.deepcopy([e["conversations"] for e in sources])
+            
+            if getattr(self.data_args, 'use_bbox_loss', False):
+                 sources, bbox_values_list = process_bbox_in_text(sources)
+            
             data_dict = preprocess_qwen_2_visual(
                 sources, self.tokenizer, grid_thw=grid_thw_merged
             )
+            
+            if bbox_values_list is not None:
+                data_dict['bbox_labels'] = create_bbox_labels(data_dict['input_ids'], bbox_values_list, self.tokenizer)
+            
             position_ids = (
                 torch.arange(0, data_dict["input_ids"].size(1))
                 .view(1, -1)
@@ -1875,21 +2260,37 @@ class DataCollatorForSupervisedDataset(object):
         )
         input_ids = [ids.squeeze(0) for ids in input_ids]
         labels = [ids.squeeze(0) for ids in labels]
+        
+        bbox_labels = None
+        if "bbox_labels" in instances[0]:
+            bbox_labels = [instance["bbox_labels"].squeeze(0) for instance in instances]
+            bbox_labels = torch.nn.utils.rnn.pad_sequence(
+                bbox_labels, batch_first=True, padding_value=-100
+            )
+
         input_ids = torch.nn.utils.rnn.pad_sequence(
             input_ids, batch_first=True, padding_value=self.tokenizer.pad_token_id
         )
         labels = torch.nn.utils.rnn.pad_sequence(
             labels, batch_first=True, padding_value=IGNORE_INDEX
         )
+
         position_ids = pad_and_cat(position_ids)
         input_ids = input_ids[:, : self.tokenizer.model_max_length]
         labels = labels[:, : self.tokenizer.model_max_length]
         position_ids = position_ids[:, :, : self.tokenizer.model_max_length]
+        
+        if bbox_labels is not None:
+             bbox_labels = bbox_labels[:, : self.tokenizer.model_max_length]
+
         batch = dict(
             input_ids=input_ids,
             labels=labels,
             attention_mask=input_ids.ne(self.tokenizer.pad_token_id),
         )
+        if bbox_labels is not None:
+            batch["bbox_labels"] = bbox_labels
+            
         images = list(
             instance["pixel_values"]
             for instance in instances
@@ -1957,6 +2358,11 @@ class FlattenedDataCollatorForSupervisedDataset(DataCollatorForSupervisedDataset
         input_ids = torch.cat(input_ids, dim=1)
         labels = torch.cat(labels, dim=1)
         position_ids = torch.cat(position_ids, dim=2)
+        
+        bbox_labels = None
+        if "bbox_labels" in instances[0]:
+             bbox_labels = [instance["bbox_labels"] for instance in instances]
+             bbox_labels = torch.cat(bbox_labels, dim=1)
 
         batch = dict(
             input_ids=input_ids,
@@ -1964,6 +2370,9 @@ class FlattenedDataCollatorForSupervisedDataset(DataCollatorForSupervisedDataset
             attention_mask=cumsum_seq_lens,
             position_ids=position_ids,
         )
+        if bbox_labels is not None:
+             batch["bbox_labels"] = bbox_labels
+             
         images = list(
             instance["pixel_values"]
             for instance in instances
@@ -2080,10 +2489,10 @@ if __name__ == "__main__":
     data_args.dataset_use = 'self_holmes_multiturn'
     data_args.model_type = "qwen2.5vl"
     data_args.image_processor = Qwen2VLImageProcessor.from_pretrained(
-            '/softhome/zhengshurong/data/hf_cache/Qwen/Qwen2.5-VL-7B-Instruct',
+            '/mnt/data/home/zhengshurong/model/Qwen2.5-VL-7B-Instruct',
         )
     tokenizer = transformers.AutoTokenizer.from_pretrained(
-        '/softhome/zhengshurong/data/hf_cache/Qwen/Qwen2.5-VL-7B-Instruct',
+        '/mnt/data/home/zhengshurong/model/Qwen2.5-VL-7B-Instruct',
         model_max_length=8192,
         padding_side="right",
         use_fast=False,

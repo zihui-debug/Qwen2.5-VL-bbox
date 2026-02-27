@@ -349,13 +349,13 @@ CONAN_COT_IMAGEFORMAT = {
 }
 
 OPENO3VIDEO_STGR_SINGLETURN = {
-    "annotation_path": "/softhome/zhengshurong/data/project/Video-Grounded-RL/data_process/process_sft_data/output/openo3video_stgr_sft_single_turn.json",
+    "annotation_path": "/mnt/data/home/zhengshurong/project/data_gene/process_sft_data/output/openo3video_stgr_sft_single_turn.json",
     "data_path": "/softhome/zhengshurong/data/dataset/Open-o3-Video/videos",
     "data_type": "Video_Tool"
 }
 
 VIDEOESPRESSO_STGR_SINGLETURN = {
-    "annotation_path": "/softhome/zhengshurong/data/project/Video-Grounded-RL/data_process/process_sft_data/output/videoespresso_sft_exclude_Storystream.json",
+    "annotation_path": "/mnt/data/home/zhengshurong/project/data_gene/process_sft_data/output/videoespresso_sft_exclude_Storystream.json",
     "data_path": "/softhome/zhengshurong/data/dataset/VideoEspresso_train_video/home/work/hsh/MLLM_data",
     "data_type": "Video_Tool"
 }
@@ -385,8 +385,8 @@ SELF_LONGVIDEOREASON_CAPTION = {
 }
 
 SELF_HOLMES_MULTITURN = {
-    "annotation_path": "/softhome/zhengshurong/data/project/Video-Grounded-RL/data_process/process_sft_data/output/holmes_sft_twoturn_v4_validtimestamp_noduplicate_checkanswer.json",
-    "data_path": "/softhome/zhengshurong/data/dataset/Video-Holmes/videos_cropped",
+    "annotation_path": "/mnt/data/home/zhengshurong/project/data_gene/process_sft_data/output/holmes_sft_twoturn_v4_validtimestamp_noduplicate_checkanswer.json",
+    "data_path": "/mnt/data/home/zhengshurong/dataset/Video-Holmes/videos_cropped",
     "data_type": "Video_Tool"
 }
 

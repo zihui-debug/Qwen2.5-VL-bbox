@@ -35,6 +35,9 @@ class ModelArguments:
 
 @dataclass
 class DataArguments:
+    use_bbox_loss: bool = field(default=False, metadata={"help": "Whether to use additional bbox loss."})
+    bbox_loss_weight: float = field(default=1.0, metadata={"help": "Weight multiplier for bbox loss. Use small values (e.g. 0.01) to balance with CE loss."})
+    bbox_normalize_coords: bool = field(default=False, metadata={"help": "Normalize bbox coordinates to [0,1] before computing loss, reducing loss scale from ~1000 to ~1."})
     dataset_use: str = field(default="")
     video_max_frames: Optional[int] = field(default=8)
     video_min_frames: Optional[int] = field(default=4)

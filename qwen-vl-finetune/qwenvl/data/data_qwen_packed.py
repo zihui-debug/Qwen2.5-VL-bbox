@@ -1,8 +1,11 @@
 import os
+print("LOADING MODIFIED DATA_QWEN_PACKED", flush=True)
 import copy
 import json
 import random
+import traceback
 import logging
+import torchvision
 import re
 import time
 import math
@@ -19,7 +22,11 @@ import torch
 from torch.utils.data import Dataset
 from PIL import Image
 from decord import VideoReader
-from torchcodec.decoders import VideoDecoder
+try:
+    from torchcodec.decoders import VideoDecoder
+except (ImportError, RuntimeError):
+    VideoDecoder = None
+    print("Warning: torchcodec failed to import. Video decoding fallback to torchcodec will not work.")
 import transformers
 
 from . import data_list
@@ -247,31 +254,45 @@ class LazySupervisedDataset(Dataset):
         return image_tensor, grid_thw
 
     def process_video(self, video_file):
+        print(f"[DEBUG] process_video called with type: {type(video_file)}", flush=True)
         decord_video = None
         decord_attempts = 0
         max_decord_attempts = 3
         while decord_attempts < max_decord_attempts:
             try:
                 decord_video = self.video_decord(video_file)
-                return decord_video
                 if decord_video:
-                    break
+                    return decord_video
+                break
             except Exception as e:
                 print(f"Decord attempt {decord_attempts + 1} failed: {e}")
+                print(f"[DEBUG] Traceback:\n{traceback.format_exc()}", flush=True)
                 decord_attempts += 1
 
-        torchcodec_video = None
         try:
             torchcodec_video = self.video_torchcodec(video_file)
             return torchcodec_video
         except Exception as e:
             print(f"torchcodec attempt failed: {e}")
+            traceback.print_exc()
+
+        try:
+            return self.video_torchvision(video_file)
+        except Exception as e:
+            print(f"torchvision attempt failed: {e}")
+            traceback.print_exc()
+            raise RuntimeError(f"All video decode attempts failed: {video_file}")
 
     def video_decord(self, video_file):
+        if not isinstance(video_file, str):
+            if isinstance(video_file, dict): video_file = video_file.get('video', str(video_file))
+            elif isinstance(video_file, list): video_file = video_file[0]
+            
         if not os.path.exists(video_file):
             print(f"File not exist: {video_file}")
             return None
         vr = VideoReader(video_file, num_threads=4)
+
         total_frames = len(vr)
         avg_fps = vr.get_avg_fps()
         video_length = total_frames / avg_fps
@@ -290,6 +311,10 @@ class LazySupervisedDataset(Dataset):
         return self.process_video_frames(video, frame_idx, video_length)
 
     def video_torchcodec(self, video_file):
+        if not isinstance(video_file, str):
+            if isinstance(video_file, dict): video_file = video_file.get('video', str(video_file))
+            elif isinstance(video_file, list): video_file = video_file[0]
+            
         device = "cpu"  # or e.g. "cuda"
         decoder = VideoDecoder(video_file, device=device)
         total_frames = decoder.metadata.num_frames
@@ -310,16 +335,72 @@ class LazySupervisedDataset(Dataset):
         video = frame_batch.data.cpu().numpy()
         return self.process_video_frames(video, frame_idx, video_length)
 
+    def video_torchvision(self, video_file):
+        if not isinstance(video_file, str):
+            if isinstance(video_file, dict): video_file = video_file.get('video', str(video_file))
+            elif isinstance(video_file, list): video_file = video_file[0]
+            else: 
+                print(f"Warning: video_torchvision received unexpected type: {type(video_file)}")
+                video_file = str(video_file)
+
+        try:
+            video, audio, info = torchvision.io.read_video(video_file, pts_unit="sec", output_format="TCHW")
+        except TypeError:
+             video, audio, info = torchvision.io.read_video(video_file, pts_unit="sec")
+        
+        # Ensure video is (T, H, W, C) or handle consistent format
+        if video.shape[1] == 3: # (T, C, H, W)
+             video = video.permute(0, 2, 3, 1)
+        
+        total_frames = video.shape[0]
+        if total_frames == 0:
+            raise RuntimeError(f"Read 0 frames from {video_file}")
+            
+        avg_fps = info["video_fps"]
+        if avg_fps <= 0: avg_fps = 24.0 # Fallback
+        
+        video_length = total_frames / avg_fps
+        interval = getattr(self.data_args, "base_interval", 4)
+
+        num_frames_to_sample = round(video_length / interval)
+        video_min_frames = getattr(self.data_args, "video_min_frames", 4)
+        video_max_frames = getattr(self.data_args, "video_max_frames", 8)
+
+        target_frames = min(
+            max(num_frames_to_sample, video_min_frames), video_max_frames
+        )
+        frame_idx = np.linspace(0, total_frames - 1, target_frames, dtype=int)
+        frame_idx = np.unique(frame_idx)
+        video = video[frame_idx].numpy()
+        return self.process_video_frames(video, frame_idx, video_length)
+
     def process_video_frames(self, video, frame_idx, video_length):
         fps = len(frame_idx) / video_length
         processor = copy.deepcopy(self.data_args.image_processor)
         processor.max_pixels = self.data_args.video_max_frame_pixels
         processor.min_pixels = self.data_args.video_min_frame_pixels
-        processor.size["longest_edge"] = processor.max_pixels
-        processor.size["shortest_edge"] = processor.min_pixels
-        video_processed = processor.preprocess(
-            images=None, videos=video, return_tensors="pt"
-        )
+        
+        # DEBUG
+        if not isinstance(processor.size, dict):
+            print(f"[DEBUG] processor.size type: {type(processor.size)}, value: {processor.size}", flush=True)
+
+        try:
+            processor.size["longest_edge"] = processor.max_pixels
+            processor.size["shortest_edge"] = processor.min_pixels
+        except Exception as e:
+            print(f"[DEBUG] Error setting processor.size: {e}", flush=True)
+            traceback.print_exc()
+            raise e
+
+        try:
+            video_processed = processor.preprocess(
+                images=None, videos=video, return_tensors="pt"
+            )
+        except Exception as e:
+            print(f"[DEBUG] Error in processor.preprocess: {e}", flush=True)
+            traceback.print_exc()
+            raise e
+            
         video_tensor = video_processed["pixel_values_videos"]
         grid_thw = video_processed["video_grid_thw"][0]
         second_per_grid_ts = [

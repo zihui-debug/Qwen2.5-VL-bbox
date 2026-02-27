@@ -35,6 +35,7 @@ from transformers import (
     Qwen2VLForConditionalGeneration,
     Qwen2_5_VLForConditionalGeneration,
 )
+from qwenvl.train.modeling_qwen2_5_vl_bbox import Qwen2_5_VLForBBoxGeneration
 try:
     from transformers import Qwen3VLForConditionalGeneration
     HAS_QWEN3VL = True
@@ -311,7 +312,12 @@ def train(attn_implementation="flash_attention_2"):
         data_args.video_processor = getattr(_proc, 'video_processor', _proc.image_processor)
         data_args.model_type = "qwen3vl"
     elif "qwen2.5" in model_path_lower:
-        model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+        if data_args.use_bbox_loss:
+            model_class = Qwen2_5_VLForBBoxGeneration
+        else:
+            model_class = Qwen2_5_VLForConditionalGeneration
+            
+        model = model_class.from_pretrained(
             model_args.model_name_or_path,
             cache_dir=training_args.cache_dir,
             attn_implementation=attn_implementation,
@@ -372,11 +378,38 @@ def train(attn_implementation="flash_attention_2"):
         padding_side="right",
         use_fast=False,
     )
+
+    if data_args.use_bbox_loss:
+        special_tokens_dict = {'additional_special_tokens': ['<|x1|>', '<|y1|>', '<|x2|>', '<|y2|>']}
+        num_added_toks = tokenizer.add_special_tokens(special_tokens_dict)
+        if num_added_toks > 0:
+            model.resize_token_embeddings(len(tokenizer))
+            rank0_print(f"Added {num_added_toks} special tokens: {special_tokens_dict['additional_special_tokens']}")
+
+            # Ensure the new embeddings are trainable if the user hasn't specified otherwise
+            # But we leave it to set_model logic mostly.
+            # Note: if tune_mm_llm is False, embed_tokens is frozen.
+            # We might want to warn the user.
+            if not model_args.tune_mm_llm and (not model_args.freeze_extra_modules or "embed_tokens" not in model_args.freeze_extra_modules):
+                 rank0_print("Warning: use_bbox_loss is True but tune_mm_llm is False and embed_tokens is not in freeze_extra_modules. The new token embeddings will not be trained!")
+
+        # Apply bbox loss configuration
+        model.bbox_loss_weight = data_args.bbox_loss_weight
+        model.bbox_normalize_coords = data_args.bbox_normalize_coords
+        rank0_print(f"BBox loss config: weight={data_args.bbox_loss_weight}, normalize_coords={data_args.bbox_normalize_coords}")
+
     set_model(model_args, model)
+
+    # Explicitly ensure bbox_head is trainable (set_model doesn't cover it)
+    if data_args.use_bbox_loss and hasattr(model, 'bbox_head'):
+        for p in model.bbox_head.parameters():
+            p.requires_grad = True
 
     if torch.distributed.get_rank() == 0:
         _print_trainable_parameters(model.visual, "Vision Module")
         _print_trainable_parameters(_get_llm(model), "LLM")
+        if data_args.use_bbox_loss and hasattr(model, 'bbox_head'):
+            _print_trainable_parameters(model.bbox_head, "BBox Head")
         print_param_names(model)
     
     if data_args.data_packing:
